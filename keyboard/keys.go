@@ -1,4 +1,4 @@
-//go:build attiny85
+//go:build attiny85 || !baremetal
 
 package keyboard
 

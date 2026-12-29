@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference · digisparkusb</title>
+<meta name="description" content="USB for the Digispark (ATtiny85) in TinyGo: serial port, keyboard, mouse, joystick and raw data.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<a class="name" href="index.html">digisparkusb</a>
+<nav>
+<a href="index.html">Guide</a>
+<a href="examples.html">Examples</a>
+<a href="reference.html" aria-current="page">Reference</a>
+<a href="https://github.com/jespino/digisparkusb">GitHub</a>
+</nav>
+</header>
+<div class="page">
+<aside>
+<p>Packages</p>
+<ul>
+<li><a href="#digiusb">digiusb</a></li>
+<li><a href="#cdc">cdc</a></li>
+<li><a href="#keyboard">keyboard</a></li>
+<li><a href="#mouse">mouse</a></li>
+<li><a href="#joystick">joystick</a></li>
+<li><a href="#vusb">vusb</a></li>
+</ul>
+</aside>
+<main>
+<h1>Reference</h1>
+<p class="lead">Every exported name, taken from the comments in the source code. The same documentation is on <a href="https://pkg.go.dev/github.com/jespino/digisparkusb">pkg.go.dev</a>.</p>
+
+<section>
+<h2 id="digiusb">digiusb</h2>
+<pre><code><span class="k">import</span> <span class="s">"github.com/jespino/digisparkusb/digiusb"</span></code></pre>
+<p>Package digiusb exchanges bytes with a host computer over USB. It is a port
+of the DigiUSB library for Arduino and speaks the same protocol, so it works
+with the existing DigiUSB host programs.
+<p>None of the functions return an error value, because the type information
+needed for that takes almost 100 of the 512 bytes of RAM.
+
+<p class="more"><a href="https://pkg.go.dev/github.com/jespino/digisparkusb/digiusb">digiusb on pkg.go.dev</a></p>
+<ul class="index">
+<li><a href="#digiusb.Available">Available</a></li>
+<li><a href="#digiusb.Begin">Begin</a></li>
+<li><a href="#digiusb.Delay">Delay</a></li>
+<li><a href="#digiusb.ReadByte">ReadByte</a></li>
+<li><a href="#digiusb.Refresh">Refresh</a></li>
+<li><a href="#digiusb.TxRemaining">TxRemaining</a></li>
+<li><a href="#digiusb.Write">Write</a></li>
+<li><a href="#digiusb.WriteByte">WriteByte</a></li>
+<li><a href="#digiusb.WriteString">WriteString</a></li>
+<li><a href="#digiusb.BufferSize">BufferSize</a></li>
+</ul>
+
+<h3 class="group">Functions</h3>
+
+<div class="symbol" id="digiusb.Available">
+<h4><a href="#digiusb.Available">Available</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/digiusb/digiusb.go#L45" aria-label="Source code of Available">source</a></h4>
+<pre><code><span class="k">func</span> Available() int</code></pre>
+<p>Available returns the number of received bytes that can be read.
+
+</div>
+
+<div class="symbol" id="digiusb.Begin">
+<h4><a href="#digiusb.Begin">Begin</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/digiusb/digiusb.go#L28" aria-label="Source code of Begin">source</a></h4>
+<pre><code><span class="k">func</span> Begin()</code></pre>
+<p>Begin connects the device to the host.
+
+</div>
+
+<div class="symbol" id="digiusb.Delay">
+<h4><a href="#digiusb.Delay">Delay</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/digiusb/digiusb.go#L40" aria-label="Source code of Delay">source</a></h4>
+<pre><code><span class="k">func</span> Delay(ms uint16)</code></pre>
+<p>Delay waits for the given number of milliseconds while handling USB
+requests.
+
+</div>
+
+<div class="symbol" id="digiusb.ReadByte">
+<h4><a href="#digiusb.ReadByte">ReadByte</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/digiusb/digiusb.go#L56" aria-label="Source code of ReadByte">source</a></h4>
+<pre><code><span class="k">func</span> ReadByte() (c byte, ok bool)</code></pre>
+<p>ReadByte returns the next received byte. If there is none, ok is false.
+
+</div>
+
+<div class="symbol" id="digiusb.Refresh">
+<h4><a href="#digiusb.Refresh">Refresh</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/digiusb/digiusb.go#L34" aria-label="Source code of Refresh">source</a></h4>
+<pre><code><span class="k">func</span> Refresh()</code></pre>
+<p>Refresh handles pending USB requests. It must be called at least every 50ms,
+unless the program is waiting in Delay.
+
+</div>
+
+<div class="symbol" id="digiusb.TxRemaining">
+<h4><a href="#digiusb.TxRemaining">TxRemaining</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/digiusb/digiusb.go#L51" aria-label="Source code of TxRemaining">source</a></h4>
+<pre><code><span class="k">func</span> TxRemaining() int</code></pre>
+<p>TxRemaining returns the number of bytes that can be written before the
+transmit buffer is full.
+
+</div>
+
+<div class="symbol" id="digiusb.Write">
+<h4><a href="#digiusb.Write">Write</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/digiusb/digiusb.go#L72" aria-label="Source code of Write">source</a></h4>
+<pre><code><span class="k">func</span> Write(data []byte) int</code></pre>
+<p>Write queues data to be read by the host and returns the number of bytes
+queued. It never blocks: data that doesn&apos;t fit in the transmit buffer is
+dropped.
+
+</div>
+
+<div class="symbol" id="digiusb.WriteByte">
+<h4><a href="#digiusb.WriteByte">WriteByte</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/digiusb/digiusb.go#L65" aria-label="Source code of WriteByte">source</a></h4>
+<pre><code><span class="k">func</span> WriteByte(c byte) bool</code></pre>
+<p>WriteByte queues a byte to be read by the host. It returns false if the byte
+was dropped because the transmit buffer is full.
+
+</div>
+
+<div class="symbol" id="digiusb.WriteString">
+<h4><a href="#digiusb.WriteString">WriteString</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/digiusb/digiusb.go#L82" aria-label="Source code of WriteString">source</a></h4>
+<pre><code><span class="k">func</span> WriteString(s string) int</code></pre>
+<p>WriteString is like Write, but accepts a string.
+
+</div>
+
+<h3 class="group">Constants</h3>
+
+<div class="symbol" id="digiusb.BufferSize">
+<h4><a href="#digiusb.BufferSize">BufferSize</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/digiusb/digiusb.go#L20" aria-label="Source code of BufferSize">source</a></h4>
+<pre><code><span class="k">const</span> BufferSize = ring.Size</code></pre>
+<p>BufferSize is the size of the receive and transmit buffers. Each can hold
+one byte less than this.
+
+</div>
+
+</section>
+
+<section>
+<h2 id="cdc">cdc</h2>
+<pre><code><span class="k">import</span> <span class="s">"github.com/jespino/digisparkusb/cdc"</span></code></pre>
+<p>Package cdc makes the Digispark act as a USB serial port. It is a port of the
+DigiCDC library for Arduino.
+<p>This violates the USB specification, which doesn&apos;t allow serial ports in
+low-speed devices such as the Digispark. It works on Linux, where the port is
+called /dev/ttyACM0 or similar. Other operating systems may refuse the
+device. Use package digiusb if that is a problem.
+
+<p class="more"><a href="https://pkg.go.dev/github.com/jespino/digisparkusb/cdc">cdc on pkg.go.dev</a></p>
+<ul class="index">
+<li><a href="#cdc.Available">Available</a></li>
+<li><a href="#cdc.Begin">Begin</a></li>
+<li><a href="#cdc.Connected">Connected</a></li>
+<li><a href="#cdc.Delay">Delay</a></li>
+<li><a href="#cdc.End">End</a></li>
+<li><a href="#cdc.Flush">Flush</a></li>
+<li><a href="#cdc.Peek">Peek</a></li>
+<li><a href="#cdc.ReadByte">ReadByte</a></li>
+<li><a href="#cdc.Refresh">Refresh</a></li>
+<li><a href="#cdc.Write">Write</a></li>
+<li><a href="#cdc.WriteByte">WriteByte</a></li>
+<li><a href="#cdc.WriteString">WriteString</a></li>
+<li><a href="#cdc.BufferSize">BufferSize</a></li>
+</ul>
+
+<h3 class="group">Functions</h3>
+
+<div class="symbol" id="cdc.Available">
+<h4><a href="#cdc.Available">Available</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/cdc/cdc.go#L105" aria-label="Source code of Available">source</a></h4>
+<pre><code><span class="k">func</span> Available() int</code></pre>
+<p>Available returns the number of received bytes that can be read.
+
+</div>
+
+<div class="symbol" id="cdc.Begin">
+<h4><a href="#cdc.Begin">Begin</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/cdc/cdc.go#L52" aria-label="Source code of Begin">source</a></h4>
+<pre><code><span class="k">func</span> Begin()</code></pre>
+<p>Begin connects the serial port to the host.
+
+</div>
+
+<div class="symbol" id="cdc.Connected">
+<h4><a href="#cdc.Connected">Connected</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/cdc/cdc.go#L100" aria-label="Source code of Connected">source</a></h4>
+<pre><code><span class="k">func</span> Connected() bool</code></pre>
+<p>Connected returns whether a program on the host has opened the serial port.
+
+</div>
+
+<div class="symbol" id="cdc.Delay">
+<h4><a href="#cdc.Delay">Delay</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/cdc/cdc.go#L95" aria-label="Source code of Delay">source</a></h4>
+<pre><code><span class="k">func</span> Delay(ms uint16)</code></pre>
+<p>Delay waits for the given number of milliseconds while calling Refresh.
+
+</div>
+
+<div class="symbol" id="cdc.End">
+<h4><a href="#cdc.End">End</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/cdc/cdc.go#L57" aria-label="Source code of End">source</a></h4>
+<pre><code><span class="k">func</span> End()</code></pre>
+<p>End disconnects the serial port from the host.
+
+</div>
+
+<div class="symbol" id="cdc.Flush">
+<h4><a href="#cdc.Flush">Flush</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/cdc/cdc.go#L131" aria-label="Source code of Flush">source</a></h4>
+<pre><code><span class="k">func</span> Flush()</code></pre>
+<p>Flush discards all received data that has not been read.
+
+</div>
+
+<div class="symbol" id="cdc.Peek">
+<h4><a href="#cdc.Peek">Peek</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/cdc/cdc.go#L123" aria-label="Source code of Peek">source</a></h4>
+<pre><code><span class="k">func</span> Peek() (c byte, ok bool)</code></pre>
+<p>Peek is like ReadByte, but doesn&apos;t remove the byte from the receive buffer.
+
+</div>
+
+<div class="symbol" id="cdc.ReadByte">
+<h4><a href="#cdc.ReadByte">ReadByte</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/cdc/cdc.go#L113" aria-label="Source code of ReadByte">source</a></h4>
+<pre><code><span class="k">func</span> ReadByte() (c byte, ok bool)</code></pre>
+<p>ReadByte returns the next received byte. If there is none, ok is false.
+<p>The host has to wait when the receive buffer is full. That also blocks other
+USB requests, so programs should read all data, even if they don&apos;t need it.
+
+</div>
+
+<div class="symbol" id="cdc.Refresh">
+<h4><a href="#cdc.Refresh">Refresh</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/cdc/cdc.go#L67" aria-label="Source code of Refresh">source</a></h4>
+<pre><code><span class="k">func</span> Refresh()</code></pre>
+<p>Refresh handles USB requests and transfers data. It must be called at least
+every 50ms, unless the program is waiting in Delay. The more often it is
+called, the faster data is transferred.
+
+</div>
+
+<div class="symbol" id="cdc.Write">
+<h4><a href="#cdc.Write">Write</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/cdc/cdc.go#L158" aria-label="Source code of Write">source</a></h4>
+<pre><code><span class="k">func</span> Write(data []byte) int</code></pre>
+<p>Write sends data to the host and returns the number of bytes that were not
+dropped. See WriteByte.
+
+</div>
+
+<div class="symbol" id="cdc.WriteByte">
+<h4><a href="#cdc.WriteByte">WriteByte</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/cdc/cdc.go#L146" aria-label="Source code of WriteByte">source</a></h4>
+<pre><code><span class="k">func</span> WriteByte(c byte) bool</code></pre>
+<p>WriteByte sends a byte to the host. If the transmit buffer is full, it waits
+as long as the port is open. Otherwise the byte is dropped and it returns
+false.
+
+</div>
+
+<div class="symbol" id="cdc.WriteString">
+<h4><a href="#cdc.WriteString">WriteString</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/cdc/cdc.go#L168" aria-label="Source code of WriteString">source</a></h4>
+<pre><code><span class="k">func</span> WriteString(s string) int</code></pre>
+<p>WriteString is like Write, but accepts a string.
+
+</div>
+
+<h3 class="group">Constants</h3>
+
+<div class="symbol" id="cdc.BufferSize">
+<h4><a href="#cdc.BufferSize">BufferSize</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/cdc/cdc.go#L21" aria-label="Source code of BufferSize">source</a></h4>
+<pre><code><span class="k">const</span> BufferSize = ring.Size</code></pre>
+<p>BufferSize is the size of the receive and transmit buffers. Each can hold
+one byte less than this.
+
+</div>
+
+</section>
+
+<section>
+<h2 id="keyboard">keyboard</h2>
+<pre><code><span class="k">import</span> <span class="s">"github.com/jespino/digisparkusb/keyboard"</span></code></pre>
+<p>Package keyboard makes the Digispark act as a USB keyboard. It is a port of
+the DigiKeyboard library for Arduino.
+
+<p class="more"><a href="https://pkg.go.dev/github.com/jespino/digisparkusb/keyboard">keyboard on pkg.go.dev</a></p>
+<ul class="index">
+<li><a href="#keyboard.Begin">Begin</a></li>
+<li><a href="#keyboard.Delay">Delay</a></li>
+<li><a href="#keyboard.SendKeyPress">SendKeyPress</a></li>
+<li><a href="#keyboard.SendKeyStroke">SendKeyStroke</a></li>
+<li><a href="#keyboard.Update">Update</a></li>
+<li><a href="#keyboard.Write">Write</a></li>
+<li><a href="#keyboard.WriteByte">WriteByte</a></li>
+<li><a href="#keyboard.WriteString">WriteString</a></li>
+<li><a href="#keyboard.Key">Key</a></li>
+<li><a href="#keyboard.KeyA">KeyA …</a></li>
+<li><a href="#keyboard.Modifiers">Modifiers</a></li>
+<li><a href="#keyboard.ModControlLeft">ModControlLeft …</a></li>
+</ul>
+
+<h3 class="group">Functions</h3>
+
+<div class="symbol" id="keyboard.Begin">
+<h4><a href="#keyboard.Begin">Begin</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/keyboard/keyboard.go#L22" aria-label="Source code of Begin">source</a></h4>
+<pre><code><span class="k">func</span> Begin()</code></pre>
+<p>Begin connects the keyboard to the host.
+
+</div>
+
+<div class="symbol" id="keyboard.Delay">
+<h4><a href="#keyboard.Delay">Delay</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/keyboard/keyboard.go#L37" aria-label="Source code of Delay">source</a></h4>
+<pre><code><span class="k">func</span> Delay(ms uint16)</code></pre>
+<p>Delay waits for the given number of milliseconds while handling USB
+requests.
+
+</div>
+
+<div class="symbol" id="keyboard.SendKeyPress">
+<h4><a href="#keyboard.SendKeyPress">SendKeyPress</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/keyboard/keyboard.go#L45" aria-label="Source code of SendKeyPress">source</a></h4>
+<pre><code><span class="k">func</span> SendKeyPress(key Key, modifiers Modifiers)</code></pre>
+<p>SendKeyPress presses a key together with the given modifiers, without
+releasing it. Send key 0 without modifiers to release all keys.
+<p>It blocks until the host has received the previous key press.
+
+</div>
+
+<div class="symbol" id="keyboard.SendKeyStroke">
+<h4><a href="#keyboard.SendKeyStroke">SendKeyStroke</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/keyboard/keyboard.go#L55" aria-label="Source code of SendKeyStroke">source</a></h4>
+<pre><code><span class="k">func</span> SendKeyStroke(key Key, modifiers Modifiers)</code></pre>
+<p>SendKeyStroke presses and releases a key together with the given modifiers.
+
+</div>
+
+<div class="symbol" id="keyboard.Update">
+<h4><a href="#keyboard.Update">Update</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/keyboard/keyboard.go#L31" aria-label="Source code of Update">source</a></h4>
+<pre><code><span class="k">func</span> Update()</code></pre>
+<p>Update handles pending USB requests. It must be called at least every 50ms,
+unless the program is waiting in one of the other functions.
+
+</div>
+
+<div class="symbol" id="keyboard.Write">
+<h4><a href="#keyboard.Write">Write</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/keyboard/keyboard.go#L75" aria-label="Source code of Write">source</a></h4>
+<pre><code><span class="k">func</span> Write(data []byte)</code></pre>
+<p>Write types ASCII text. See WriteByte.
+
+</div>
+
+<div class="symbol" id="keyboard.WriteByte">
+<h4><a href="#keyboard.WriteByte">WriteByte</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/keyboard/keyboard.go#L62" aria-label="Source code of WriteByte">source</a></h4>
+<pre><code><span class="k">func</span> WriteByte(c byte)</code></pre>
+<p>WriteByte types an ASCII character, assuming that the host uses a US keyboard
+layout. Characters that are not on the keyboard are ignored.
+
+</div>
+
+<div class="symbol" id="keyboard.WriteString">
+<h4><a href="#keyboard.WriteString">WriteString</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/keyboard/keyboard.go#L82" aria-label="Source code of WriteString">source</a></h4>
+<pre><code><span class="k">func</span> WriteString(s string)</code></pre>
+<p>WriteString types ASCII text. See WriteByte.
+
+</div>
+
+<h3 class="group">Types</h3>
+
+<div class="symbol" id="keyboard.Key">
+<h4><a href="#keyboard.Key">Key</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/keyboard/keys.go#L21" aria-label="Source code of Key">source</a></h4>
+<pre><code><span class="k">type</span> Key uint8</code></pre>
+<p>Key identifies a key by its position on a US keyboard. The values are defined
+in chapter 10 (Keyboard/Keypad Page) of the USB HID Usage Tables.
+
+</div>
+
+<div class="symbol" id="keyboard.KeyA">
+<h4><a href="#keyboard.KeyA">KeyA …</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/keyboard/keys.go#L23" aria-label="Source code of KeyA …">source</a></h4>
+<pre><code><span class="k">const</span> (
+	KeyA          Key = <span class="n">4</span>
+	KeyB          Key = <span class="n">5</span>
+	KeyC          Key = <span class="n">6</span>
+	KeyD          Key = <span class="n">7</span>
+	KeyE          Key = <span class="n">8</span>
+	KeyF          Key = <span class="n">9</span>
+	KeyG          Key = <span class="n">10</span>
+	KeyH          Key = <span class="n">11</span>
+	KeyI          Key = <span class="n">12</span>
+	KeyJ          Key = <span class="n">13</span>
+	KeyK          Key = <span class="n">14</span>
+	KeyL          Key = <span class="n">15</span>
+	KeyM          Key = <span class="n">16</span>
+	KeyN          Key = <span class="n">17</span>
+	KeyO          Key = <span class="n">18</span>
+	KeyP          Key = <span class="n">19</span>
+	KeyQ          Key = <span class="n">20</span>
+	KeyR          Key = <span class="n">21</span>
+	KeyS          Key = <span class="n">22</span>
+	KeyT          Key = <span class="n">23</span>
+	KeyU          Key = <span class="n">24</span>
+	KeyV          Key = <span class="n">25</span>
+	KeyW          Key = <span class="n">26</span>
+	KeyX          Key = <span class="n">27</span>
+	KeyY          Key = <span class="n">28</span>
+	KeyZ          Key = <span class="n">29</span>
+	Key1          Key = <span class="n">30</span>
+	Key2          Key = <span class="n">31</span>
+	Key3          Key = <span class="n">32</span>
+	Key4          Key = <span class="n">33</span>
+	Key5          Key = <span class="n">34</span>
+	Key6          Key = <span class="n">35</span>
+	Key7          Key = <span class="n">36</span>
+	Key8          Key = <span class="n">37</span>
+	Key9          Key = <span class="n">38</span>
+	Key0          Key = <span class="n">39</span>
+	KeyEnter      Key = <span class="n">40</span>
+	KeyEscape     Key = <span class="n">41</span>
+	KeyBackspace  Key = <span class="n">42</span>
+	KeyTab        Key = <span class="n">43</span>
+	KeySpace      Key = <span class="n">44</span>
+	KeyCapsLock   Key = <span class="n">57</span>
+	KeyF1         Key = <span class="n">58</span>
+	KeyF2         Key = <span class="n">59</span>
+	KeyF3         Key = <span class="n">60</span>
+	KeyF4         Key = <span class="n">61</span>
+	KeyF5         Key = <span class="n">62</span>
+	KeyF6         Key = <span class="n">63</span>
+	KeyF7         Key = <span class="n">64</span>
+	KeyF8         Key = <span class="n">65</span>
+	KeyF9         Key = <span class="n">66</span>
+	KeyF10        Key = <span class="n">67</span>
+	KeyF11        Key = <span class="n">68</span>
+	KeyF12        Key = <span class="n">69</span>
+	KeyInsert     Key = <span class="n">73</span>
+	KeyHome       Key = <span class="n">74</span>
+	KeyPageUp     Key = <span class="n">75</span>
+	KeyDelete     Key = <span class="n">76</span>
+	KeyEnd        Key = <span class="n">77</span>
+	KeyPageDown   Key = <span class="n">78</span>
+	KeyArrowRight Key = <span class="n">79</span>
+	KeyArrowLeft  Key = <span class="n">80</span>
+	KeyArrowDown  Key = <span class="n">81</span>
+	KeyArrowUp    Key = <span class="n">82</span>
+)</code></pre>
+
+</div>
+
+<div class="symbol" id="keyboard.Modifiers">
+<h4><a href="#keyboard.Modifiers">Modifiers</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/keyboard/keys.go#L6" aria-label="Source code of Modifiers">source</a></h4>
+<pre><code><span class="k">type</span> Modifiers uint8</code></pre>
+<p>Modifiers is a bit set of modifier keys.
+
+</div>
+
+<div class="symbol" id="keyboard.ModControlLeft">
+<h4><a href="#keyboard.ModControlLeft">ModControlLeft …</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/keyboard/keys.go#L8" aria-label="Source code of ModControlLeft …">source</a></h4>
+<pre><code><span class="k">const</span> (
+	ModControlLeft Modifiers = <span class="n">1</span> &lt;&lt; iota
+	ModShiftLeft
+	ModAltLeft
+	ModGUILeft
+	ModControlRight
+	ModShiftRight
+	ModAltRight
+	ModGUIRight
+)</code></pre>
+
+</div>
+
+</section>
+
+<section>
+<h2 id="mouse">mouse</h2>
+<pre><code><span class="k">import</span> <span class="s">"github.com/jespino/digisparkusb/mouse"</span></code></pre>
+<p>Package mouse makes the Digispark act as a USB mouse with three buttons and a
+scroll wheel. It is a port of the DigiMouse library for Arduino.
+<p>Movements and button changes are sent to the host by Update and Delay. When
+the same property is set again before it was sent, the old value is lost, so
+call Delay between changes.
+
+<p class="more"><a href="https://pkg.go.dev/github.com/jespino/digisparkusb/mouse">mouse on pkg.go.dev</a></p>
+<ul class="index">
+<li><a href="#mouse.Begin">Begin</a></li>
+<li><a href="#mouse.Click">Click</a></li>
+<li><a href="#mouse.Delay">Delay</a></li>
+<li><a href="#mouse.Move">Move</a></li>
+<li><a href="#mouse.MoveX">MoveX</a></li>
+<li><a href="#mouse.MoveY">MoveY</a></li>
+<li><a href="#mouse.Scroll">Scroll</a></li>
+<li><a href="#mouse.SetButtons">SetButtons</a></li>
+<li><a href="#mouse.Update">Update</a></li>
+<li><a href="#mouse.Buttons">Buttons</a></li>
+<li><a href="#mouse.ButtonLeft">ButtonLeft …</a></li>
+</ul>
+
+<h3 class="group">Functions</h3>
+
+<div class="symbol" id="mouse.Begin">
+<h4><a href="#mouse.Begin">Begin</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/mouse/mouse.go#L36" aria-label="Source code of Begin">source</a></h4>
+<pre><code><span class="k">func</span> Begin()</code></pre>
+<p>Begin connects the mouse to the host.
+
+</div>
+
+<div class="symbol" id="mouse.Click">
+<h4><a href="#mouse.Click">Click</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/mouse/mouse.go#L102" aria-label="Source code of Click">source</a></h4>
+<pre><code><span class="k">func</span> Click(buttons Buttons)</code></pre>
+<p>Click presses and releases the given buttons.
+
+</div>
+
+<div class="symbol" id="mouse.Delay">
+<h4><a href="#mouse.Delay">Delay</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/mouse/mouse.go#L58" aria-label="Source code of Delay">source</a></h4>
+<pre><code><span class="k">func</span> Delay(ms uint16)</code></pre>
+<p>Delay waits for the given number of milliseconds while calling Update.
+
+</div>
+
+<div class="symbol" id="mouse.Move">
+<h4><a href="#mouse.Move">Move</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/mouse/mouse.go#L90" aria-label="Source code of Move">source</a></h4>
+<pre><code><span class="k">func</span> Move(x, y, wheel int8)</code></pre>
+<p>Move moves the pointer and turns the scroll wheel at the same time.
+
+</div>
+
+<div class="symbol" id="mouse.MoveX">
+<h4><a href="#mouse.MoveX">MoveX</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/mouse/mouse.go#L75" aria-label="Source code of MoveX">source</a></h4>
+<pre><code><span class="k">func</span> MoveX(delta int8)</code></pre>
+<p>MoveX moves the pointer to the right, or to the left if delta is negative.
+
+</div>
+
+<div class="symbol" id="mouse.MoveY">
+<h4><a href="#mouse.MoveY">MoveY</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/mouse/mouse.go#L80" aria-label="Source code of MoveY">source</a></h4>
+<pre><code><span class="k">func</span> MoveY(delta int8)</code></pre>
+<p>MoveY moves the pointer down, or up if delta is negative.
+
+</div>
+
+<div class="symbol" id="mouse.Scroll">
+<h4><a href="#mouse.Scroll">Scroll</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/mouse/mouse.go#L85" aria-label="Source code of Scroll">source</a></h4>
+<pre><code><span class="k">func</span> Scroll(delta int8)</code></pre>
+<p>Scroll turns the scroll wheel up, or down if delta is negative.
+
+</div>
+
+<div class="symbol" id="mouse.SetButtons">
+<h4><a href="#mouse.SetButtons">SetButtons</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/mouse/mouse.go#L97" aria-label="Source code of SetButtons">source</a></h4>
+<pre><code><span class="k">func</span> SetButtons(buttons Buttons)</code></pre>
+<p>SetButtons presses the given buttons and releases all others.
+
+</div>
+
+<div class="symbol" id="mouse.Update">
+<h4><a href="#mouse.Update">Update</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/mouse/mouse.go#L42" aria-label="Source code of Update">source</a></h4>
+<pre><code><span class="k">func</span> Update()</code></pre>
+<p>Update handles pending USB requests and sends changes to the host. It must be
+called at least every 50ms, unless the program is waiting in Delay.
+
+</div>
+
+<h3 class="group">Types</h3>
+
+<div class="symbol" id="mouse.Buttons">
+<h4><a href="#mouse.Buttons">Buttons</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/mouse/mouse.go#L18" aria-label="Source code of Buttons">source</a></h4>
+<pre><code><span class="k">type</span> Buttons uint8</code></pre>
+<p>Buttons is a bit set of mouse buttons.
+
+</div>
+
+<div class="symbol" id="mouse.ButtonLeft">
+<h4><a href="#mouse.ButtonLeft">ButtonLeft …</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/mouse/mouse.go#L20" aria-label="Source code of ButtonLeft …">source</a></h4>
+<pre><code><span class="k">const</span> (
+	ButtonLeft Buttons = <span class="n">1</span> &lt;&lt; iota
+	ButtonRight
+	ButtonMiddle
+)</code></pre>
+
+</div>
+
+</section>
+
+<section>
+<h2 id="joystick">joystick</h2>
+<pre><code><span class="k">import</span> <span class="s">"github.com/jespino/digisparkusb/joystick"</span></code></pre>
+<p>Package joystick makes the Digispark act as a USB game controller with six
+axes and 16 buttons. It is a port of the DigiJoystick library for Arduino.
+<p>Changes are sent to the host by Update and Delay. When the same property is
+changed again before it was sent, the old value is lost, so call Delay
+between changes.
+
+<p class="more"><a href="https://pkg.go.dev/github.com/jespino/digisparkusb/joystick">joystick on pkg.go.dev</a></p>
+<ul class="index">
+<li><a href="#joystick.Begin">Begin</a></li>
+<li><a href="#joystick.Delay">Delay</a></li>
+<li><a href="#joystick.SetButtons">SetButtons</a></li>
+<li><a href="#joystick.SetSlider">SetSlider</a></li>
+<li><a href="#joystick.SetX">SetX</a></li>
+<li><a href="#joystick.SetXRotation">SetXRotation</a></li>
+<li><a href="#joystick.SetY">SetY</a></li>
+<li><a href="#joystick.SetYRotation">SetYRotation</a></li>
+<li><a href="#joystick.SetZRotation">SetZRotation</a></li>
+<li><a href="#joystick.Update">Update</a></li>
+<li><a href="#joystick.Center">Center</a></li>
+</ul>
+
+<h3 class="group">Functions</h3>
+
+<div class="symbol" id="joystick.Begin">
+<h4><a href="#joystick.Begin">Begin</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/joystick/joystick.go#L29" aria-label="Source code of Begin">source</a></h4>
+<pre><code><span class="k">func</span> Begin()</code></pre>
+<p>Begin connects the joystick to the host. All axes start in the center.
+
+</div>
+
+<div class="symbol" id="joystick.Delay">
+<h4><a href="#joystick.Delay">Delay</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/joystick/joystick.go#L47" aria-label="Source code of Delay">source</a></h4>
+<pre><code><span class="k">func</span> Delay(ms uint16)</code></pre>
+<p>Delay waits for the given number of milliseconds while calling Update.
+
+</div>
+
+<div class="symbol" id="joystick.SetButtons">
+<h4><a href="#joystick.SetButtons">SetButtons</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/joystick/joystick.go#L87" aria-label="Source code of SetButtons">source</a></h4>
+<pre><code><span class="k">func</span> SetButtons(buttons uint16)</code></pre>
+<p>SetButtons presses the buttons whose bit is set and releases all others. Bit
+0 is the first button.
+
+</div>
+
+<div class="symbol" id="joystick.SetSlider">
+<h4><a href="#joystick.SetSlider">SetSlider</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/joystick/joystick.go#L81" aria-label="Source code of SetSlider">source</a></h4>
+<pre><code><span class="k">func</span> SetSlider(value uint8)</code></pre>
+<p>SetSlider sets the position of the slider.
+
+</div>
+
+<div class="symbol" id="joystick.SetX">
+<h4><a href="#joystick.SetX">SetX</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/joystick/joystick.go#L56" aria-label="Source code of SetX">source</a></h4>
+<pre><code><span class="k">func</span> SetX(value uint8)</code></pre>
+<p>SetX sets the position of the X axis: 0 is left, 255 is right.
+
+</div>
+
+<div class="symbol" id="joystick.SetXRotation">
+<h4><a href="#joystick.SetXRotation">SetXRotation</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/joystick/joystick.go#L66" aria-label="Source code of SetXRotation">source</a></h4>
+<pre><code><span class="k">func</span> SetXRotation(value uint8)</code></pre>
+<p>SetXRotation sets the rotation around the X axis.
+
+</div>
+
+<div class="symbol" id="joystick.SetY">
+<h4><a href="#joystick.SetY">SetY</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/joystick/joystick.go#L61" aria-label="Source code of SetY">source</a></h4>
+<pre><code><span class="k">func</span> SetY(value uint8)</code></pre>
+<p>SetY sets the position of the Y axis: 0 is up, 255 is down.
+
+</div>
+
+<div class="symbol" id="joystick.SetYRotation">
+<h4><a href="#joystick.SetYRotation">SetYRotation</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/joystick/joystick.go#L71" aria-label="Source code of SetYRotation">source</a></h4>
+<pre><code><span class="k">func</span> SetYRotation(value uint8)</code></pre>
+<p>SetYRotation sets the rotation around the Y axis.
+
+</div>
+
+<div class="symbol" id="joystick.SetZRotation">
+<h4><a href="#joystick.SetZRotation">SetZRotation</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/joystick/joystick.go#L76" aria-label="Source code of SetZRotation">source</a></h4>
+<pre><code><span class="k">func</span> SetZRotation(value uint8)</code></pre>
+<p>SetZRotation sets the rotation around the Z axis.
+
+</div>
+
+<div class="symbol" id="joystick.Update">
+<h4><a href="#joystick.Update">Update</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/joystick/joystick.go#L36" aria-label="Source code of Update">source</a></h4>
+<pre><code><span class="k">func</span> Update()</code></pre>
+<p>Update handles pending USB requests and sends the state of the joystick to the
+host. It must be called at least every 50ms, unless the program is waiting in
+Delay.
+
+</div>
+
+<h3 class="group">Constants</h3>
+
+<div class="symbol" id="joystick.Center">
+<h4><a href="#joystick.Center">Center</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/joystick/joystick.go#L18" aria-label="Source code of Center">source</a></h4>
+<pre><code><span class="k">const</span> Center = <span class="n">128</span></code></pre>
+<p>Center is the value of an axis in its center position.
+
+</div>
+
+</section>
+
+<section>
+<h2 id="vusb">vusb</h2>
+<pre><code><span class="k">import</span> <span class="s">"github.com/jespino/digisparkusb/vusb"</span></code></pre>
+<p>Package vusb is a software-only low-speed USB device driver for the
+Digispark (ATtiny85), based on V-USB by Objective Development.
+<p>Most programs should not use this package directly but one of the device
+packages built on top of it: digiusb, cdc, keyboard, mouse or joystick.
+<h3 id="vusb-hdr-Implementing_a_device">Implementing a device</h3>
+<p>Exactly one device can be linked into a program. A package implements a
+device by defining the following symbols:
+<ul>
+<li>vusbDeviceDescriptor, vusbConfigDescriptor, vusbReportDescriptor and
+vusbProductString: the USB descriptors. These must be stored in flash
+(section .progmem.data) and hence must be written in C.
+<li>usbFunctionSetup: a Go function exported with that name which handles
+class and vendor requests. See <a href="#vusb.Request">Request</a>.
+<li>usbFunctionWriteOut: optional, a Go function exported with that name with
+the signature func(data *[8]byte, length uint8). It is called from <a href="#vusb.Poll">Poll</a>
+with the data that is received on an OUT endpoint.
+</ul>
+<p>HID devices have one interface with one interrupt endpoint, number 1. Other
+devices don&apos;t define vusbReportDescriptor. They can use IN endpoints 1 and 3
+and any OUT endpoint.
+<h3 id="vusb-hdr-Timing">Timing</h3>
+<p>The driver bit-bangs the USB signals from an interrupt handler, which can
+only tolerate interrupts being disabled for about 3µs. Keep that in mind when
+writing interrupt handlers or using interrupt.Disable.
+<p>The timer interrupt of the TinyGo runtime takes longer than that and fires
+every 16µs, so <a href="#vusb.Configure">Configure</a> replaces it with one that can be interrupted and
+fires every 4ms. time.Sleep keeps working, with a resolution of about 4ms.
+PWM on Timer0 must be configured with a period of <a href="#vusb.Timer0Period">Timer0Period</a>, after the
+call to Configure.
+<p>The host expects an answer to its requests within 50ms, so <a href="#vusb.Poll">Poll</a> has to be
+called regularly. Use <a href="#vusb.Delay">Delay</a> instead of time.Sleep to wait for more than a
+few milliseconds.
+
+<p class="more"><a href="https://pkg.go.dev/github.com/jespino/digisparkusb/vusb">vusb on pkg.go.dev</a></p>
+<ul class="index">
+<li><a href="#vusb.Configure">Configure</a></li>
+<li><a href="#vusb.Configured">Configured</a></li>
+<li><a href="#vusb.Delay">Delay</a></li>
+<li><a href="#vusb.DelayFunc">DelayFunc</a></li>
+<li><a href="#vusb.Disconnect">Disconnect</a></li>
+<li><a href="#vusb.Interrupt3Ready">Interrupt3Ready</a></li>
+<li><a href="#vusb.InterruptReady">InterruptReady</a></li>
+<li><a href="#vusb.PauseReceive">PauseReceive</a></li>
+<li><a href="#vusb.Poll">Poll</a></li>
+<li><a href="#vusb.Reply">Reply</a></li>
+<li><a href="#vusb.ReplyFlash">ReplyFlash</a></li>
+<li><a href="#vusb.ResumeReceive">ResumeReceive</a></li>
+<li><a href="#vusb.SendInterrupt">SendInterrupt</a></li>
+<li><a href="#vusb.SendInterrupt3">SendInterrupt3</a></li>
+<li><a href="#vusb.Request">Request</a></li>
+<li><a href="#vusb.TypeMask">TypeMask …</a></li>
+<li><a href="#vusb.HIDGetReport">HIDGetReport …</a></li>
+<li><a href="#vusb.Timer0Period">Timer0Period</a></li>
+</ul>
+
+<h3 class="group">Functions</h3>
+
+<div class="symbol" id="vusb.Configure">
+<h4><a href="#vusb.Configure">Configure</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/vusb/vusb.go#L160" aria-label="Source code of Configure">source</a></h4>
+<pre><code><span class="k">func</span> Configure()</code></pre>
+<p>Configure starts the USB driver and makes the host (re-)enumerate the
+device. It blocks for about 250ms.
+<p>The oscillator is tuned to 16.5MHz while enumerating.
+
+</div>
+
+<div class="symbol" id="vusb.Configured">
+<h4><a href="#vusb.Configured">Configured</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/vusb/vusb.go#L216" aria-label="Source code of Configured">source</a></h4>
+<pre><code><span class="k">func</span> Configured() bool</code></pre>
+<p>Configured returns whether the host has finished enumerating the device.
+
+</div>
+
+<div class="symbol" id="vusb.Delay">
+<h4><a href="#vusb.Delay">Delay</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/vusb/vusb.go#L187" aria-label="Source code of Delay">source</a></h4>
+<pre><code><span class="k">func</span> Delay(ms uint16)</code></pre>
+<p>Delay waits for the given number of milliseconds while handling USB
+requests.
+
+</div>
+
+<div class="symbol" id="vusb.DelayFunc">
+<h4><a href="#vusb.DelayFunc">DelayFunc</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/vusb/vusb.go#L193" aria-label="Source code of DelayFunc">source</a></h4>
+<pre><code><span class="k">func</span> DelayFunc(ms uint16, poll <span class="k">func</span>())</code></pre>
+<p>DelayFunc waits for the given number of milliseconds while continuously
+calling poll, which must return within 3ms. It may be nil.
+
+</div>
+
+<div class="symbol" id="vusb.Disconnect">
+<h4><a href="#vusb.Disconnect">Disconnect</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/vusb/vusb.go#L176" aria-label="Source code of Disconnect">source</a></h4>
+<pre><code><span class="k">func</span> Disconnect()</code></pre>
+<p>Disconnect makes the host think that the device has been unplugged. Use
+Configure to connect it again.
+
+</div>
+
+<div class="symbol" id="vusb.Interrupt3Ready">
+<h4><a href="#vusb.Interrupt3Ready">Interrupt3Ready</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/vusb/vusb.go#L256" aria-label="Source code of Interrupt3Ready">source</a></h4>
+<pre><code><span class="k">func</span> Interrupt3Ready() bool</code></pre>
+<p>Interrupt3Ready is like InterruptReady, but for IN endpoint 3.
+
+</div>
+
+<div class="symbol" id="vusb.InterruptReady">
+<h4><a href="#vusb.InterruptReady">InterruptReady</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/vusb/vusb.go#L245" aria-label="Source code of InterruptReady">source</a></h4>
+<pre><code><span class="k">func</span> InterruptReady() bool</code></pre>
+<p>InterruptReady returns whether the previous report passed to SendInterrupt
+has been sent.
+
+</div>
+
+<div class="symbol" id="vusb.PauseReceive">
+<h4><a href="#vusb.PauseReceive">PauseReceive</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/vusb/vusb.go#L234" aria-label="Source code of PauseReceive">source</a></h4>
+<pre><code><span class="k">func</span> PauseReceive()</code></pre>
+<p>PauseReceive makes the host wait before sending more data. This also delays
+control requests, so it shouldn&apos;t take long. It can only be called from
+usbFunctionWriteOut.
+
+</div>
+
+<div class="symbol" id="vusb.Poll">
+<h4><a href="#vusb.Poll">Poll</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/vusb/vusb.go#L181" aria-label="Source code of Poll">source</a></h4>
+<pre><code><span class="k">func</span> Poll()</code></pre>
+<p>Poll handles pending USB requests. It must be called at least every 50ms.
+
+</div>
+
+<div class="symbol" id="vusb.Reply">
+<h4><a href="#vusb.Reply">Reply</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/vusb/vusb.go#L222" aria-label="Source code of Reply">source</a></h4>
+<pre><code><span class="k">func</span> Reply(data *byte)</code></pre>
+<p>Reply sets the data to send in response to a control request. The data is
+sent after usbFunctionSetup returns, so it must point to a global.
+
+</div>
+
+<div class="symbol" id="vusb.ReplyFlash">
+<h4><a href="#vusb.ReplyFlash">ReplyFlash</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/vusb/vusb.go#L227" aria-label="Source code of ReplyFlash">source</a></h4>
+<pre><code><span class="k">func</span> ReplyFlash(data *byte)</code></pre>
+<p>ReplyFlash is like Reply, but for data that is stored in flash.
+
+</div>
+
+<div class="symbol" id="vusb.ResumeReceive">
+<h4><a href="#vusb.ResumeReceive">ResumeReceive</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/vusb/vusb.go#L239" aria-label="Source code of ResumeReceive">source</a></h4>
+<pre><code><span class="k">func</span> ResumeReceive()</code></pre>
+<p>ResumeReceive undoes the effect of PauseReceive.
+
+</div>
+
+<div class="symbol" id="vusb.SendInterrupt">
+<h4><a href="#vusb.SendInterrupt">SendInterrupt</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/vusb/vusb.go#L251" aria-label="Source code of SendInterrupt">source</a></h4>
+<pre><code><span class="k">func</span> SendInterrupt(data *byte, length uint8)</code></pre>
+<p>SendInterrupt queues a report of up to 8 bytes on IN endpoint 1. It
+replaces the previous report if that has not been sent yet.
+
+</div>
+
+<div class="symbol" id="vusb.SendInterrupt3">
+<h4><a href="#vusb.SendInterrupt3">SendInterrupt3</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/vusb/vusb.go#L261" aria-label="Source code of SendInterrupt3">source</a></h4>
+<pre><code><span class="k">func</span> SendInterrupt3(data *byte, length uint8)</code></pre>
+<p>SendInterrupt3 is like SendInterrupt, but for IN endpoint 3.
+
+</div>
+
+<h3 class="group">Types</h3>
+
+<div class="symbol" id="vusb.Request">
+<h4><a href="#vusb.Request">Request</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/vusb/vusb.go#L90" aria-label="Source code of Request">source</a></h4>
+<pre><code><span class="k">type</span> Request <span class="k">struct</span> {
+	Type     uint8
+	Request  uint8
+	ValueLo  uint8
+	ValueHi  uint8
+	IndexLo  uint8
+	IndexHi  uint8
+	LengthLo uint8
+	LengthHi uint8
+}</code></pre>
+<p>Request is a USB control request, as passed to usbFunctionSetup:
+<pre>//export usbFunctionSetup
+func usbFunctionSetup(rq *vusb.Request) uint8
+</pre>
+<p>This function returns the number of bytes to send back to the host, after
+setting the data to send with <a href="#vusb.Reply">Reply</a>. It is called from <a href="#vusb.Poll">Poll</a>, not from an
+interrupt.
+<p>The 16-bit fields are split in a low and a high byte.
+
+</div>
+
+<h3 class="group">Constants</h3>
+
+<div class="symbol" id="vusb.TypeMask">
+<h4><a href="#vusb.TypeMask">TypeMask …</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/vusb/vusb.go#L65" aria-label="Source code of TypeMask …">source</a></h4>
+<pre><code><span class="k">const</span> (
+	TypeMask     = <span class="n">0x60</span>
+	TypeStandard = <span class="n">0x00</span>
+	TypeClass    = <span class="n">0x20</span>
+	TypeVendor   = <span class="n">0x40</span>
+)</code></pre>
+<p>Values of Request.Type&amp;TypeMask.
+
+</div>
+
+<div class="symbol" id="vusb.HIDGetReport">
+<h4><a href="#vusb.HIDGetReport">HIDGetReport …</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/vusb/vusb.go#L73" aria-label="Source code of HIDGetReport …">source</a></h4>
+<pre><code><span class="k">const</span> (
+	HIDGetReport = <span class="n">0x01</span>
+	HIDGetIdle   = <span class="n">0x02</span>
+	HIDSetReport = <span class="n">0x09</span>
+	HIDSetIdle   = <span class="n">0x0a</span>
+)</code></pre>
+<p>HID class requests.
+
+</div>
+
+<div class="symbol" id="vusb.Timer0Period">
+<h4><a href="#vusb.Timer0Period">Timer0Period</a> <a class="source" href="https://github.com/jespino/digisparkusb/blob/main/vusb/vusb.go#L55" aria-label="Source code of Timer0Period">source</a></h4>
+<pre><code><span class="k">const</span> (
+
+	<span class="c">// Timer0Period is the only period, in nanoseconds, that can be used to</span>
+	<span class="c">// configure machine.Timer0 for PWM without breaking USB.</span>
+	Timer0Period = <span class="n">4096000</span>
+)</code></pre>
+
+</div>
+
+</section>
+
+</main>
+</div>
+
+<footer>
+<p>Based on <a href="https://www.obdev.at/vusb/">V-USB</a> by Objective Development and the Digistump libraries for Arduino. GNU GPL version 2 or 3.</p>
+</footer>
+</body>
+</html>

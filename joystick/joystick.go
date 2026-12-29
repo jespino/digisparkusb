@@ -1,4 +1,4 @@
-//go:build attiny85
+//go:build attiny85 || !baremetal
 
 // Package joystick makes the Digispark act as a USB game controller with six
 // axes and 16 buttons. It is a port of the DigiJoystick library for Arduino.

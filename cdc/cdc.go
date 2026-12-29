@@ -1,4 +1,4 @@
-//go:build attiny85
+//go:build attiny85 || !baremetal
 
 // Package cdc makes the Digispark act as a USB serial port. It is a port of the
 // DigiCDC library for Arduino.

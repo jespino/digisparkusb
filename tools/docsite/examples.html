@@ -1,0 +1,23 @@
+<div class="page">
+<aside>
+<p>On this page</p>
+<ul>
+{{range .Examples}}<li><a href="#{{.Name}}">{{.Name}}</a></li>
+{{end}}</ul>
+</aside>
+<main>
+<h1>Examples</h1>
+<p class="lead">Complete programs, ready to upload. To run one, get a copy of the repository and pick the example by its folder:</p>
+<pre><code>git clone https://github.com/jespino/digisparkusb
+cd digisparkusb
+tinygo flash -target=digispark ./examples/keyboard</code></pre>
+{{range .Examples}}
+<section>
+<h2 id="{{.Name}}">{{.Name}}</h2>
+{{.Doc}}
+<pre><code>{{.Code}}</code></pre>
+<p class="more"><a href="{{.URL}}">View on GitHub</a></p>
+</section>
+{{end}}
+</main>
+</div>

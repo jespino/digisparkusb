@@ -1,0 +1,32 @@
+<div class="page">
+<aside>
+<p>Packages</p>
+<ul>
+{{range .Packages}}<li><a href="#{{.Name}}">{{.Name}}</a></li>
+{{end}}</ul>
+</aside>
+<main>
+<h1>Reference</h1>
+<p class="lead">Every exported name, taken from the comments in the source code. The same documentation is on <a href="https://pkg.go.dev/github.com/jespino/digisparkusb">pkg.go.dev</a>.</p>
+{{range .Packages}}{{$pkg := .Name}}
+<section>
+<h2 id="{{.Name}}">{{.Name}}</h2>
+<pre><code><span class="k">import</span> <span class="s">"github.com/jespino/digisparkusb/{{.Name}}"</span></code></pre>
+{{.Doc}}
+<p class="more"><a href="{{.URL}}">{{.Name}} on pkg.go.dev</a></p>
+<ul class="index">
+{{range .Groups}}{{range .Symbols}}<li><a href="#{{.ID}}">{{.Name}}</a></li>
+{{end}}{{end}}</ul>
+{{range .Groups}}
+<h3 class="group">{{.Title}}</h3>
+{{range .Symbols}}
+<div class="symbol" id="{{.ID}}">
+<h4><a href="#{{.ID}}">{{.Name}}</a> <a class="source" href="{{.URL}}" aria-label="Source code of {{.Name}}">source</a></h4>
+<pre><code>{{.Decl}}</code></pre>
+{{.Doc}}
+</div>
+{{end}}{{end}}
+</section>
+{{end}}
+</main>
+</div>

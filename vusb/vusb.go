@@ -1,4 +1,4 @@
-//go:build attiny85
+//go:build attiny85 || !baremetal
 
 // Package vusb is a software-only low-speed USB device driver for the
 // Digispark (ATtiny85), based on V-USB by Objective Development.

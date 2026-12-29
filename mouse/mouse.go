@@ -1,4 +1,4 @@
-//go:build attiny85
+//go:build attiny85 || !baremetal
 
 // Package mouse makes the Digispark act as a USB mouse with three buttons and a
 // scroll wheel. It is a port of the DigiMouse library for Arduino.

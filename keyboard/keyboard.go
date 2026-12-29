@@ -1,4 +1,4 @@
-//go:build attiny85
+//go:build attiny85 || !baremetal
 
 // Package keyboard makes the Digispark act as a USB keyboard. It is a port of
 // the DigiKeyboard library for Arduino.

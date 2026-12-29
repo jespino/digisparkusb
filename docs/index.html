@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide · digisparkusb</title>
+<meta name="description" content="USB for the Digispark (ATtiny85) in TinyGo: serial port, keyboard, mouse, joystick and raw data.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<a class="name" href="index.html">digisparkusb</a>
+<nav>
+<a href="index.html" aria-current="page">Guide</a>
+<a href="examples.html">Examples</a>
+<a href="reference.html">Reference</a>
+<a href="https://github.com/jespino/digisparkusb">GitHub</a>
+</nav>
+</header>
+<div class="page">
+<aside>
+<p>On this page</p>
+<ul>
+<li><a href="#install">Install</a></li>
+<li><a href="#first-program">Your first program</a></li>
+<li><a href="#packages">Choose a package</a></li>
+<li><a href="#rules">Keep USB alive</a></li>
+<li><a href="#pins">Pins and timers</a></li>
+<li><a href="#memory">Memory</a></li>
+<li><a href="#custom">Other devices</a></li>
+<li><a href="#problems">Troubleshooting</a></li>
+</ul>
+</aside>
+<main>
+<h1>USB for the Digispark, in TinyGo</h1>
+<p class="lead">The Digispark plugs into a USB port, but its ATtiny85 has no USB hardware. This library generates the USB signals in software, so that your TinyGo program can be a keyboard, a mouse, a game controller or a serial port.</p>
+
+<h2 id="install">Install</h2>
+<p>You need three things on your computer:</p>
+<ol>
+<li><a href="https://tinygo.org/getting-started/install/">TinyGo</a>. The library is tested with version 0.44.</li>
+<li>The <a href="https://github.com/micronucleus/micronucleus">micronucleus</a> command line tool. TinyGo uses it to upload programs.</li>
+<li>On Linux, permission to access the board. Install the <a href="https://github.com/jespino/digisparkusb/blob/main/udev/70-digispark.rules">udev rules</a> of this library:
+<pre><code>curl -LO https://raw.githubusercontent.com/jespino/digisparkusb/main/udev/70-digispark.rules
+sudo cp 70-digispark.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules</code></pre></li>
+</ol>
+
+<h2 id="first-program">Your first program</h2>
+<p>Create a module and add the library:</p>
+<pre><code>mkdir hello &amp;&amp; cd hello
+go mod init hello
+go get github.com/jespino/digisparkusb@latest</code></pre>
+<p>This program types a line of text every five seconds. Save it as <code>main.go</code>:</p>
+<pre><code><span class="k">package</span> main
+
+<span class="k">import</span> <span class="s">&#34;github.com/jespino/digisparkusb/keyboard&#34;</span>
+
+<span class="k">func</span> main() {
+	keyboard.Begin()
+	<span class="k">for</span> {
+		keyboard.Delay(<span class="n">5000</span>)
+		keyboard.WriteString(<span class="s">&#34;Hello Digispark!\n&#34;</span>)
+	}
+}</code></pre>
+<p>Upload it. Leave the board unplugged until you are asked to plug it in: the bootloader only listens for a few seconds after power-up.</p>
+<pre><code>tinygo flash -target=digispark .</code></pre>
+<p>Open a text editor and wait. The text assumes that your computer uses a US keyboard layout. With another layout, some symbols come out differently.</p>
+
+<h2 id="packages">Choose a package</h2>
+<p>Each package turns the board into one kind of device. A program can use only one of them.</p>
+<div class="scroll"><table>
+<thead><tr><th>Package</th><th>The board becomes</th><th>Arduino equivalent</th></tr></thead>
+<tbody>
+<tr><td><a href="#keyboard">keyboard</a></td><td>A keyboard</td><td>DigiKeyboard</td></tr>
+<tr><td><a href="#mouse">mouse</a></td><td>A mouse with three buttons and a wheel</td><td>DigiMouse</td></tr>
+<tr><td><a href="#joystick">joystick</a></td><td>A game controller with 6 axes and 16 buttons</td><td>DigiJoystick</td></tr>
+<tr><td><a href="#cdc">cdc</a></td><td>A serial port, on Linux</td><td>DigiCDC</td></tr>
+<tr><td><a href="#digiusb">digiusb</a></td><td>A device that exchanges bytes with your own program</td><td>DigiUSB</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="keyboard">keyboard</h3>
+<p><code>WriteString</code> types text. For anything else, send keys by name, with modifiers if needed:</p>
+<pre><code>keyboard.SendKeyStroke(keyboard.KeyL, keyboard.ModGUILeft) <span class="c">// lock the screen</span>
+keyboard.SendKeyStroke(keyboard.KeyEnter, <span class="n">0</span>)
+
+keyboard.SendKeyPress(keyboard.KeyArrowUp, <span class="n">0</span>) <span class="c">// hold the key...</span>
+keyboard.Delay(<span class="n">1000</span>)
+keyboard.SendKeyPress(<span class="n">0</span>, <span class="n">0</span>) <span class="c">// ...and release it</span></code></pre>
+<p>Wait a moment after <code>Begin</code>: keys that are sent before the computer is ready get lost.</p>
+<p class="more"><a href="examples.html#keyboard">Example</a> <a href="reference.html#keyboard">Reference</a></p>
+
+<h3 id="mouse">mouse</h3>
+<p>Movements are relative to the current position. They are sent while your program is in <code>Delay</code> or <code>Update</code>, so wait between two changes of the same kind:</p>
+<pre><code>mouse.MoveX(<span class="n">50</span>)
+mouse.Delay(<span class="n">20</span>)
+mouse.MoveX(<span class="n">50</span>)
+mouse.Delay(<span class="n">20</span>)
+mouse.Click(mouse.ButtonLeft)
+mouse.Scroll(-<span class="n">1</span>) <span class="c">// down</span>
+mouse.Delay(<span class="n">20</span>)</code></pre>
+<p class="more"><a href="examples.html#mouse">Example</a> <a href="reference.html#mouse">Reference</a></p>
+
+<h3 id="joystick">joystick</h3>
+<p>Axes go from 0 to 255 and start in the center. <code>SetButtons</code> takes one bit per button:</p>
+<pre><code>joystick.SetX(<span class="n">255</span>)                <span class="c">// all the way to the right</span>
+joystick.SetY(joystick.Center)
+joystick.SetButtons(<span class="n">1</span>&lt;&lt;<span class="n">0</span> | <span class="n">1</span>&lt;&lt;<span class="n">3</span>)  <span class="c">// press the first and the fourth button</span>
+joystick.Delay(<span class="n">20</span>)</code></pre>
+<p class="more"><a href="examples.html#joystick">Example</a> <a href="reference.html#joystick">Reference</a></p>
+
+<h3 id="cdc">cdc</h3>
+<p>On Linux the board shows up as <code>/dev/ttyACM0</code> or similar, and transfers about 8&nbsp;kB per second in each direction. Any serial terminal can open it; the baud rate doesn't matter.</p>
+<pre><code>cdc.WriteString(<span class="s">&#34;ready\r\n&#34;</span>)
+<span class="k">for</span> {
+	cdc.Refresh()
+	<span class="k">if</span> c, ok := cdc.ReadByte(); ok {
+		cdc.WriteByte(c)
+	}
+}</code></pre>
+<p>Keep reading what you receive, even if you don't need it. When the receive buffer is full the computer has to wait, and that holds up all other USB requests too.</p>
+<p class="note">The USB specification doesn't allow serial ports in devices this slow. Linux accepts them anyway. Windows and macOS have not been tested and may refuse the board; use <code>digiusb</code> there.</p>
+<p class="more"><a href="examples.html#cdc">Example</a> <a href="reference.html#cdc">Reference</a></p>
+
+<h3 id="digiusb">digiusb</h3>
+<p>Sends and receives bytes without needing a driver, at one byte per USB request. That makes it slow: the hardware tests echo about 200 bytes per second. The protocol is the one of the Arduino library, so programs written for DigiUSB can talk to the board. For Linux, the repository includes a terminal:</p>
+<pre><code>go run github.com/jespino/digisparkusb/cmd/digiusb-term@latest</code></pre>
+<p>Writing never blocks. <code>WriteString</code> returns the number of bytes that fit in the buffer and drops the rest.</p>
+<p class="more"><a href="examples.html#echo">Example</a> <a href="reference.html#digiusb">Reference</a></p>
+
+<h2 id="rules">Keep USB alive</h2>
+<p>There is no operating system to take care of USB while your program does something else. Two rules keep the connection working.</p>
+<h3>Return to the library at least every 50&nbsp;ms</h3>
+<p>Requests from the computer are answered in <code>Refresh</code> or <code>Update</code>, depending on the package, and in <code>Delay</code>. Use <code>Delay</code> to wait. <code>time.Sleep</code> works, in steps of about 4&nbsp;ms, but the computer gets no answer in the meantime.</p>
+<h3>Never disable interrupts for more than 3&nbsp;µs</h3>
+<p>The signals are read by an interrupt handler that has to start on time. Longer interruptions make it miss packets. That includes your own interrupt handlers, and drivers that disable interrupts, such as the one for WS2812 LEDs.</p>
+
+<h2 id="pins">Pins and timers</h2>
+<div class="scroll"><table>
+<thead><tr><th>Pin</th><th>Available</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>P0</td><td>Yes</td><td>PWM with Timer0</td></tr>
+<tr><td>P1</td><td>Yes</td><td>PWM with Timer0 or Timer1. <code>machine.LED</code></td></tr>
+<tr><td>P2</td><td>Yes</td><td></td></tr>
+<tr><td>P3</td><td>No</td><td>USB D−</td></tr>
+<tr><td>P4</td><td>No</td><td>USB D+</td></tr>
+<tr><td>P5</td><td>Depends</td><td>The reset pin, unless the board has been configured to use it as a normal pin</td></tr>
+</tbody>
+</table></div>
+<p>The library shares Timer0 with your program. For PWM, configure it <em>after</em> <code>Begin</code> and with the period <code>vusb.Timer0Period</code>, as in the <a href="examples.html#pwm">pwm example</a>. Any other period breaks <code>Delay</code> and <code>time.Sleep</code>. Timer1 is all yours.</p>
+<p>While connected, the processor runs at 16.5&nbsp;MHz. <code>machine.CPUFrequency</code> still says 16&nbsp;MHz, so timings that are derived from it are 3% shorter than you asked for.</p>
+
+<h2 id="memory">Memory</h2>
+<p>The board has 512 bytes of RAM and about 6&nbsp;kB of flash. The examples use 220 to 370 bytes of RAM, including 128 bytes of stack, and around 3&nbsp;kB of flash. Add <code>-size=short</code> to <code>tinygo build</code> to see what your program needs.</p>
+<ul>
+<li>String constants are stored in RAM. Keep them short.</li>
+<li>Avoid <code>fmt</code> and creating <code>error</code> values. A single error type takes almost 100 bytes of RAM, which is why this library doesn't return any.</li>
+</ul>
+
+<h2 id="custom">Other devices</h2>
+<p>All packages are built on <a href="reference.html#vusb">vusb</a>, which you can use to make a different HID device. You provide the USB descriptors, in a small C file so that they stay in flash, and a function that handles requests. The <a href="https://github.com/jespino/digisparkusb/tree/main/joystick">joystick</a> package is a good starting point to copy.</p>
+
+<h2 id="problems">Troubleshooting</h2>
+<dl>
+<dt>Uploading times out</dt>
+<dd>Plug in the board after the tool asks for it, not before. If it is never found, try a USB 2.0 port or a hub, and check on Linux that the udev rules are installed.</dd>
+<dt>The computer doesn't recognize the board</dt>
+<dd>Make sure that nothing is connected to P3 and P4, and that your program calls <code>Begin</code> and then keeps calling <code>Refresh</code>, <code>Update</code> or <code>Delay</code>.</dd>
+<dt>The connection drops, or data gets lost</dt>
+<dd>Look for code that takes longer than 50&nbsp;ms or disables interrupts. See <a href="#rules">Keep USB alive</a>.</dd>
+<dt>The linker complains about duplicate symbols</dt>
+<dd>Your program imports two of the device packages. Use only one.</dd>
+<dt>“build constraints exclude all Go files”</dt>
+<dd>You are building for another board. Pass <code>-target=digispark</code>.</dd>
+</dl>
+</main>
+</div>
+
+<footer>
+<p>Based on <a href="https://www.obdev.at/vusb/">V-USB</a> by Objective Development and the Digistump libraries for Arduino. GNU GPL version 2 or 3.</p>
+</footer>
+</body>
+</html>

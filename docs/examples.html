@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examples · digisparkusb</title>
+<meta name="description" content="USB for the Digispark (ATtiny85) in TinyGo: serial port, keyboard, mouse, joystick and raw data.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<a class="name" href="index.html">digisparkusb</a>
+<nav>
+<a href="index.html">Guide</a>
+<a href="examples.html" aria-current="page">Examples</a>
+<a href="reference.html">Reference</a>
+<a href="https://github.com/jespino/digisparkusb">GitHub</a>
+</nav>
+</header>
+<div class="page">
+<aside>
+<p>On this page</p>
+<ul>
+<li><a href="#keyboard">keyboard</a></li>
+<li><a href="#mouse">mouse</a></li>
+<li><a href="#joystick">joystick</a></li>
+<li><a href="#echo">echo</a></li>
+<li><a href="#cdc">cdc</a></li>
+<li><a href="#pwm">pwm</a></li>
+</ul>
+</aside>
+<main>
+<h1>Examples</h1>
+<p class="lead">Complete programs, ready to upload. To run one, get a copy of the repository and pick the example by its folder:</p>
+<pre><code>git clone https://github.com/jespino/digisparkusb
+cd digisparkusb
+tinygo flash -target=digispark ./examples/keyboard</code></pre>
+
+<section>
+<h2 id="keyboard">keyboard</h2>
+<p>This example types a line of text every five seconds. It assumes that the
+computer uses a US keyboard layout.
+
+<pre><code><span class="k">package</span> main
+
+<span class="k">import</span> <span class="s">&#34;github.com/jespino/digisparkusb/keyboard&#34;</span>
+
+<span class="k">func</span> main() {
+	keyboard.Begin()
+	<span class="k">for</span> {
+		keyboard.Delay(<span class="n">5000</span>)
+		keyboard.WriteString(<span class="s">&#34;Hello Digispark!\n&#34;</span>)
+	}
+}</code></pre>
+<p class="more"><a href="https://github.com/jespino/digisparkusb/blob/main/examples/keyboard/main.go">View on GitHub</a></p>
+</section>
+
+<section>
+<h2 id="mouse">mouse</h2>
+<p>This example moves the mouse pointer around in a square.
+
+<pre><code><span class="k">package</span> main
+
+<span class="k">import</span> <span class="s">&#34;github.com/jespino/digisparkusb/mouse&#34;</span>
+
+<span class="k">func</span> main() {
+	mouse.Begin()
+	<span class="k">for</span> {
+		mouse.MoveX(<span class="n">50</span>)
+		mouse.Delay(<span class="n">500</span>)
+		mouse.MoveY(<span class="n">50</span>)
+		mouse.Delay(<span class="n">500</span>)
+		mouse.MoveX(-<span class="n">50</span>)
+		mouse.Delay(<span class="n">500</span>)
+		mouse.MoveY(-<span class="n">50</span>)
+		mouse.Delay(<span class="n">500</span>)
+	}
+}</code></pre>
+<p class="more"><a href="https://github.com/jespino/digisparkusb/blob/main/examples/mouse/main.go">View on GitHub</a></p>
+</section>
+
+<section>
+<h2 id="joystick">joystick</h2>
+<p>This example moves the X axis of a joystick from left to right, and presses
+the first button while it is on the right side.
+
+<pre><code><span class="k">package</span> main
+
+<span class="k">import</span> <span class="s">&#34;github.com/jespino/digisparkusb/joystick&#34;</span>
+
+<span class="k">func</span> main() {
+	joystick.Begin()
+	<span class="k">for</span> x := uint8(<span class="n">0</span>); ; x++ {
+		joystick.SetX(x)
+		<span class="k">if</span> x &gt; joystick.Center {
+			joystick.SetButtons(<span class="n">1</span>)
+		} <span class="k">else</span> {
+			joystick.SetButtons(<span class="n">0</span>)
+		}
+		joystick.Delay(<span class="n">20</span>)
+	}
+}</code></pre>
+<p class="more"><a href="https://github.com/jespino/digisparkusb/blob/main/examples/joystick/main.go">View on GitHub</a></p>
+</section>
+
+<section>
+<h2 id="echo">echo</h2>
+<p>This example sends every received line back to the host.
+<p>Use it with the digiusb-term host program from this repository.
+
+<pre><code><span class="k">package</span> main
+
+<span class="k">import</span> <span class="s">&#34;github.com/jespino/digisparkusb/digiusb&#34;</span>
+
+<span class="k">func</span> main() {
+	digiusb.Begin()
+	<span class="k">for</span> {
+		digiusb.WriteString(<span class="s">&#34;Waiting for input...\n&#34;</span>)
+		echoLine()
+	}
+}
+
+<span class="c">// echoLine echoes the input up to and including the next newline.</span>
+<span class="k">func</span> echoLine() {
+	<span class="k">for</span> {
+		c, ok := digiusb.ReadByte()
+		<span class="k">if</span> !ok {
+			digiusb.Delay(<span class="n">10</span>)
+			<span class="k">continue</span>
+		}
+		digiusb.WriteByte(c)
+		<span class="k">if</span> c == <span class="s">&#39;\n&#39;</span> {
+			<span class="k">return</span>
+		}
+	}
+}</code></pre>
+<p class="more"><a href="https://github.com/jespino/digisparkusb/blob/main/examples/echo/main.go">View on GitHub</a></p>
+</section>
+
+<section>
+<h2 id="cdc">cdc</h2>
+<p>This example sends back everything it receives on the serial port. Sending 0
+or 1 also turns the LED off or on.
+
+<pre><code><span class="k">package</span> main
+
+<span class="k">import</span> (
+	<span class="s">&#34;machine&#34;</span>
+
+	<span class="s">&#34;github.com/jespino/digisparkusb/cdc&#34;</span>
+)
+
+<span class="k">func</span> main() {
+	led := machine.LED
+	led.Configure(machine.PinConfig{Mode: machine.PinOutput})
+	cdc.Begin()
+	<span class="k">for</span> {
+		cdc.Refresh()
+		c, ok := cdc.ReadByte()
+		<span class="k">if</span> !ok {
+			<span class="k">continue</span>
+		}
+		cdc.WriteByte(c)
+		<span class="k">switch</span> c {
+		<span class="k">case</span> <span class="s">&#39;0&#39;</span>:
+			led.Low()
+		<span class="k">case</span> <span class="s">&#39;1&#39;</span>:
+			led.High()
+		}
+	}
+}</code></pre>
+<p class="more"><a href="https://github.com/jespino/digisparkusb/blob/main/examples/cdc/main.go">View on GitHub</a></p>
+</section>
+
+<section>
+<h2 id="pwm">pwm</h2>
+<p>This example sets the brightness of the LED using PWM. The host sends a byte
+between 0 (off) and 255 (on).
+<p>The LED is on P1, which is connected to Timer0. That can be combined with USB
+as long as it uses the period that the USB driver has selected.
+
+<pre><code><span class="k">package</span> main
+
+<span class="k">import</span> (
+	<span class="s">&#34;machine&#34;</span>
+
+	<span class="s">&#34;github.com/jespino/digisparkusb/digiusb&#34;</span>
+	<span class="s">&#34;github.com/jespino/digisparkusb/vusb&#34;</span>
+)
+
+<span class="k">func</span> main() {
+	digiusb.Begin()
+
+	<span class="c">// This must be done after Begin.</span>
+	pwm := machine.Timer0
+	pwm.Configure(machine.PWMConfig{Period: vusb.Timer0Period})
+	channel, _ := pwm.Channel(machine.LED)
+
+	<span class="k">for</span> {
+		digiusb.Refresh()
+		<span class="k">if</span> c, ok := digiusb.ReadByte(); ok {
+			pwm.Set(channel, uint32(c))
+		}
+	}
+}</code></pre>
+<p class="more"><a href="https://github.com/jespino/digisparkusb/blob/main/examples/pwm/main.go">View on GitHub</a></p>
+</section>
+
+</main>
+</div>
+
+<footer>
+<p>Based on <a href="https://www.obdev.at/vusb/">V-USB</a> by Objective Development and the Digistump libraries for Arduino. GNU GPL version 2 or 3.</p>
+</footer>
+</body>
+</html>

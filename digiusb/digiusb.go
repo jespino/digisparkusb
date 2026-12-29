@@ -1,4 +1,4 @@
-//go:build attiny85
+//go:build attiny85 || !baremetal
 
 // Package digiusb exchanges bytes with a host computer over USB. It is a port
 // of the DigiUSB library for Arduino and speaks the same protocol, so it works
