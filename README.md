@@ -9,9 +9,10 @@ This is a port of the Digistump libraries for Arduino:
 | Package    | Arduino library | Purpose                                      |
 |------------|-----------------|----------------------------------------------|
 | `digiusb`  | DigiUSB         | exchange bytes with a program on the host    |
+| `cdc`      | DigiCDC         | act as a serial port (Linux, see below)      |
 | `keyboard` | DigiKeyboard    | act as a USB keyboard                        |
 | `mouse`    | DigiMouse       | act as a USB mouse                           |
-| `vusb`     | V-USB           | the driver, to implement other HID devices   |
+| `vusb`     | V-USB           | the driver, to implement other devices       |
 
 `digiusb` uses the same USB IDs and protocol as the original.
 
@@ -48,7 +49,7 @@ terminal for the host (Linux only):
 
 ## Things to know
 
-- **Only one device per program.** Importing more than one of `digiusb`,
+- **Only one device per program.** Importing more than one of `digiusb`, `cdc`,
   `keyboard` and `mouse` results in linker errors.
 - **Keep handling USB requests.** Call `Refresh`/`Update` at least every 50ms,
   and wait using the `Delay` function of the package. `time.Sleep` works, with a
@@ -59,16 +60,24 @@ terminal for the host (Linux only):
 - **Timer0 is in use.** PWM on Timer0 needs `Period: vusb.Timer0Period` and must
   be configured after `Begin`. Timer1 is free.
 - **RAM is scarce.** TinyGo stores string constants in RAM. The examples use 200
-  to 360 of the 512 bytes, which includes 128 bytes of stack.
+  to 370 of the 512 bytes, which includes 128 bytes of stack.
 - The CPU runs at 16.5MHz, not the 16MHz reported by `machine.CPUFrequency`. The
   oscillator is calibrated using the USB signal.
 
-DigiCDC (serial port) has not been ported. It relies on bulk endpoints, which
-the USB specification doesn't allow for low-speed devices.
+### Serial port
+
+The `cdc` package needs bulk endpoints, which the USB specification doesn't allow
+in low-speed devices. Linux accepts them anyway: the port shows up as
+`/dev/ttyACM0` and transfers about 8 kB/s in each direction. Other operating
+systems have not been tested and may refuse the device; `digiusb` is the portable
+alternative.
+
+Programs must keep reading the data that they receive. When the receive buffer is
+full the host has to wait, and that blocks all other USB requests as well.
 
 ## Development
 
-`hwtest/run.sh` tests all packages on a real board, in about a minute.
+`hwtest/run.sh` tests all packages on a real board, in about two minutes.
 
 The files `vusb/usbdrv.[ch]`, `vusb/oddebug.h` and `vusb/asm` are unmodified
 copies from V-USB. TinyGo can't build assembly files in packages, so

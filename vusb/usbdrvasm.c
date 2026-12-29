@@ -337,6 +337,9 @@ __asm__(
 "    cpi r16, 0xe1\n"
 "    brne ignorePacket\n"
 "handleSetupOrOut:\n"
+"    andi r20, 0xf\n"
+"    breq storeTokenAndReturn\n"
+"    mov r16, r20\n"
 "storeTokenAndReturn:\n"
 "    sts usbCurrentTok, r16\n"
 "doReturn:\n"
@@ -378,12 +381,22 @@ __asm__(
 "    ldi r29, hi8(usbTxBuf)\n"
 "    rjmp usbSendAndReti\n"
 "handleIn1:\n"
+"    cpi r20, 3\n"
+"    breq handleIn3\n"
 "    lds r19, usbTxStatus1\n"
 "    sbrc r19, 4\n"
 "    rjmp sendCntAndReti\n"
 "    sts usbTxStatus1, r16\n"
 "    ldi r28, lo8((usbTxStatus1 + 1))\n"
 "    ldi r29, hi8((usbTxStatus1 + 1))\n"
+"    rjmp usbSendAndReti\n"
+"handleIn3:\n"
+"    lds r19, usbTxStatus3\n"
+"    sbrc r19, 4\n"
+"    rjmp sendCntAndReti\n"
+"    sts usbTxStatus3, r16\n"
+"    ldi r28, lo8((usbTxStatus3 + 1))\n"
+"    ldi r29, hi8((usbTxStatus3 + 1))\n"
 "    rjmp usbSendAndReti\n"
 "bitstuff7:\n"
 "    eor r16, r21\n"
@@ -466,6 +479,7 @@ __asm__(
 // The operands tell the compiler that these variables are in use.
 :: "i"(usbRxBuf), "i"(&usbInputBufOffset), "i"(&usbDeviceAddr),
    "i"(&usbNewDeviceAddr), "i"(&usbCurrentTok), "i"(&usbRxToken),
-   "i"(usbTxBuf), "i"(&usbRxLen), "i"(&usbTxLen), "i"(&usbTxStatus1)
+   "i"(usbTxBuf), "i"(&usbRxLen), "i"(&usbTxLen), "i"(&usbTxStatus1),
+   "i"(&usbTxStatus3)
 );
 }

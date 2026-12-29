@@ -47,9 +47,15 @@ func interval(dev *digiusbhost.Device, cmd byte) (time.Duration, error) {
 	return time.Since(start), nil
 }
 
-// enterBootloader makes the digiusb test firmware return to the bootloader. It
-// does nothing if that firmware is not running.
+// enterBootloader makes the digiusb or cdc test firmware return to the
+// bootloader. It does nothing if neither of them is running.
 func enterBootloader() error {
+	if port, err := openCDC(); err == nil {
+		port.Write([]byte{cdcBootloader})
+		time.Sleep(100 * time.Millisecond)
+		port.Close()
+		return nil
+	}
 	dev, err := digiusbhost.Open()
 	if err != nil {
 		return nil

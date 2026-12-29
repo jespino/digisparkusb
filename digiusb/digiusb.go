@@ -9,6 +9,7 @@
 package digiusb
 
 import (
+	"github.com/jespino/digisparkusb/internal/ring"
 	"github.com/jespino/digisparkusb/vusb"
 )
 
@@ -16,36 +17,10 @@ import "C"
 
 // BufferSize is the size of the receive and transmit buffers. Each can hold
 // one byte less than this.
-const BufferSize = 64 // must be a power of two
-
-type ringBuffer struct {
-	data       [BufferSize]byte
-	head, tail uint8
-}
-
-func (r *ringBuffer) used() uint8 {
-	return (r.head - r.tail) % BufferSize
-}
-
-func (r *ringBuffer) put(c byte) bool {
-	next := (r.head + 1) % BufferSize
-	if next == r.tail {
-		return false
-	}
-	r.data[r.head%BufferSize] = c
-	r.head = next
-	return true
-}
-
-// get removes the oldest byte. The buffer must not be empty.
-func (r *ringBuffer) get() byte {
-	c := r.data[r.tail%BufferSize]
-	r.tail = (r.tail + 1) % BufferSize
-	return c
-}
+const BufferSize = ring.Size
 
 var (
-	rx, tx ringBuffer
+	rx, tx ring.Buffer
 	reply  byte
 )
 
@@ -68,27 +43,27 @@ func Delay(ms uint16) {
 
 // Available returns the number of received bytes that can be read.
 func Available() int {
-	return int(rx.used())
+	return int(rx.Used())
 }
 
 // TxRemaining returns the number of bytes that can be written before the
 // transmit buffer is full.
 func TxRemaining() int {
-	return BufferSize - 1 - int(tx.used())
+	return int(tx.Free())
 }
 
 // ReadByte returns the next received byte. If there is none, ok is false.
 func ReadByte() (c byte, ok bool) {
-	if rx.used() == 0 {
+	if rx.Used() == 0 {
 		return 0, false
 	}
-	return rx.get(), true
+	return rx.Get(), true
 }
 
 // WriteByte queues a byte to be read by the host. It returns false if the byte
 // was dropped because the transmit buffer is full.
 func WriteByte(c byte) bool {
-	return tx.put(c)
+	return tx.Put(c)
 }
 
 // Write queues data to be read by the host and returns the number of bytes
@@ -96,7 +71,7 @@ func WriteByte(c byte) bool {
 // dropped.
 func Write(data []byte) int {
 	for i, c := range data {
-		if !tx.put(c) {
+		if !tx.Put(c) {
 			return i
 		}
 	}
@@ -106,7 +81,7 @@ func Write(data []byte) int {
 // WriteString is like Write, but accepts a string.
 func WriteString(s string) int {
 	for i := 0; i < len(s); i++ {
-		if !tx.put(s[i]) {
+		if !tx.Put(s[i]) {
 			return i
 		}
 	}
@@ -123,13 +98,13 @@ func usbFunctionSetup(rq *vusb.Request) uint8 {
 	}
 	switch rq.Request {
 	case vusb.HIDGetReport:
-		if tx.used() != 0 {
-			reply = tx.get()
+		if tx.Used() != 0 {
+			reply = tx.Get()
 			vusb.Reply(&reply)
 			return 1
 		}
 	case vusb.HIDSetReport:
-		rx.put(rq.IndexLo)
+		rx.Put(rq.IndexLo)
 	}
 	return 0
 }

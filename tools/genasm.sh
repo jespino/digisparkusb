@@ -35,7 +35,8 @@ out=usbdrvasm.c
 	echo '// The operands tell the compiler that these variables are in use.'
 	echo ':: "i"(usbRxBuf), "i"(&usbInputBufOffset), "i"(&usbDeviceAddr),'
 	echo '   "i"(&usbNewDeviceAddr), "i"(&usbCurrentTok), "i"(&usbRxToken),'
-	echo '   "i"(usbTxBuf), "i"(&usbRxLen), "i"(&usbTxLen), "i"(&usbTxStatus1)'
+	echo '   "i"(usbTxBuf), "i"(&usbRxLen), "i"(&usbTxLen), "i"(&usbTxStatus1),'
+	echo '   "i"(&usbTxStatus3)'
 	echo ');'
 	echo '}'
 } > "$out.tmp"

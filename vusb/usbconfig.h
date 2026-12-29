@@ -28,7 +28,8 @@
 
 /* ---- functionality ---- */
 #define USB_CFG_HAVE_INTRIN_ENDPOINT        1
-#define USB_CFG_HAVE_INTRIN_ENDPOINT3       0
+#define USB_CFG_HAVE_INTRIN_ENDPOINT3       1   /* only used by cdc */
+#define USB_CFG_EP3_NUMBER                  3
 #define USB_CFG_IMPLEMENT_HALT              0
 #define USB_CFG_SUPPRESS_INTR_CODE          0
 #define USB_CFG_INTR_POLL_INTERVAL          10
@@ -36,8 +37,8 @@
 #define USB_CFG_MAX_BUS_POWER               100
 #define USB_CFG_IMPLEMENT_FN_WRITE          0
 #define USB_CFG_IMPLEMENT_FN_READ           0
-#define USB_CFG_IMPLEMENT_FN_WRITEOUT       0
-#define USB_CFG_HAVE_FLOWCONTROL            0
+#define USB_CFG_IMPLEMENT_FN_WRITEOUT       1   /* only used by cdc */
+#define USB_CFG_HAVE_FLOWCONTROL            1   /* only used by cdc */
 #define USB_CFG_DRIVER_FLASH_PAGE           0
 #define USB_CFG_LONG_TRANSFERS              0
 #define USB_COUNT_SOF                       0

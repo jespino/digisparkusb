@@ -10,13 +10,20 @@
 /* Defined, in flash, by the package that implements the device class. */
 extern const unsigned char vusbDeviceDescriptor[];
 extern const unsigned char vusbConfigDescriptor[];
-extern const unsigned char vusbReportDescriptor[];
 extern const unsigned char vusbProductString[];
+
+/* Only defined for HID devices. */
+extern const unsigned char vusbReportDescriptor[] __attribute__((weak));
 
 /* Offsets in the configuration descriptor of a device with one HID interface. */
 #define CONFIG_TOTAL_LENGTH     2
 #define CONFIG_HID              18
 #define CONFIG_HID_REPORT_LEN   25
+
+static unsigned char isHID(void)
+{
+    return USB_READ_FLASH(vusbConfigDescriptor + CONFIG_HID + 1) == USBDESCR_HID;
+}
 
 /* Descriptors carry their own length, so there is no need to store it again. */
 usbMsgLen_t usbFunctionDescriptor(usbRequest_t *rq)
@@ -36,9 +43,13 @@ usbMsgLen_t usbFunctionDescriptor(usbRequest_t *rq)
         descriptor = length = vusbProductString;
         break;
     case USBDESCR_HID:
+        if(!isHID())
+            return 0;
         descriptor = length = vusbConfigDescriptor + CONFIG_HID;
         break;
     default:                /* USBDESCR_HID_REPORT */
+        if(!isHID())
+            return 0;
         descriptor = vusbReportDescriptor;
         length = vusbConfigDescriptor + CONFIG_HID_REPORT_LEN;
         break;
@@ -93,6 +104,37 @@ void vusbResetHook(unsigned char isReset)
         calibrateOscillator();
         sei();
     }
+}
+
+/* Called when data is received on an OUT endpoint. Devices that have one
+ * override this function. */
+__attribute__((weak)) void usbFunctionWriteOut(uchar *data, uchar len)
+{
+    (void)data;
+    (void)len;
+}
+
+/* Use data in flash, instead of RAM, as the reply to a control request. */
+void vusbReplyFlash(const unsigned char *data)
+{
+    usbMsgPtr = (usbMsgPtr_t)data;
+    usbMsgFlags = USB_FLG_MSGPTR_IS_ROM;
+}
+
+void vusbPauseReceive(void)
+{
+    usbDisableAllRequests();
+}
+
+void vusbResumeReceive(void)
+{
+    if(usbAllRequestsAreDisabled())
+        usbEnableAllRequests();
+}
+
+unsigned char vusbInterrupt3IsReady(void)
+{
+    return usbInterruptIsReady3() ? 1 : 0;
 }
 
 void vusbInit(void)

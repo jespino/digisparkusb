@@ -16,6 +16,13 @@
 //     (section .progmem.data) and hence must be written in C.
 //   - usbFunctionSetup: a Go function exported with that name which handles
 //     class and vendor requests. See [Request].
+//   - usbFunctionWriteOut: optional, a Go function exported with that name with
+//     the signature func(data *[8]byte, length uint8). It is called from [Poll]
+//     with the data that is received on an OUT endpoint.
+//
+// HID devices have one interface with one interrupt endpoint, number 1. Other
+// devices don't define vusbReportDescriptor. They can use IN endpoints 1 and 3
+// and any OUT endpoint.
 //
 // # Timing
 //
@@ -109,6 +116,21 @@ func usbPoll()
 //export usbSetInterrupt
 func usbSetInterrupt(data *byte, length uint8)
 
+//export vusbInterrupt3IsReady
+func vusbInterrupt3IsReady() uint8
+
+//export usbSetInterrupt3
+func usbSetInterrupt3(data *byte, length uint8)
+
+//export vusbReplyFlash
+func vusbReplyFlash(data *byte)
+
+//export vusbPauseReceive
+func vusbPauseReceive()
+
+//export vusbResumeReceive
+func vusbResumeReceive()
+
 //go:extern usbMsgPtr
 var usbMsgPtr *byte
 
@@ -147,6 +169,12 @@ func Configure() {
 	DelayFunc(250, nil)
 	vusbConnect()
 	vusbInit()
+}
+
+// Disconnect makes the host think that the device has been unplugged. Use
+// Configure to connect it again.
+func Disconnect() {
+	vusbDisconnect()
 }
 
 // Poll handles pending USB requests. It must be called at least every 50ms.
@@ -195,14 +223,41 @@ func Reply(data *byte) {
 	usbMsgPtr = data
 }
 
+// ReplyFlash is like Reply, but for data that is stored in flash.
+func ReplyFlash(data *byte) {
+	vusbReplyFlash(data)
+}
+
+// PauseReceive makes the host wait before sending more data. This also delays
+// control requests, so it shouldn't take long. It can only be called from
+// usbFunctionWriteOut.
+func PauseReceive() {
+	vusbPauseReceive()
+}
+
+// ResumeReceive undoes the effect of PauseReceive.
+func ResumeReceive() {
+	vusbResumeReceive()
+}
+
 // InterruptReady returns whether the previous report passed to SendInterrupt
 // has been sent.
 func InterruptReady() bool {
 	return vusbInterruptIsReady() != 0
 }
 
-// SendInterrupt queues a report of 1 to 8 bytes on the interrupt endpoint. It
+// SendInterrupt queues a report of up to 8 bytes on IN endpoint 1. It
 // replaces the previous report if that has not been sent yet.
 func SendInterrupt(data *byte, length uint8) {
 	usbSetInterrupt(data, length)
+}
+
+// Interrupt3Ready is like InterruptReady, but for IN endpoint 3.
+func Interrupt3Ready() bool {
+	return vusbInterrupt3IsReady() != 0
+}
+
+// SendInterrupt3 is like SendInterrupt, but for IN endpoint 3.
+func SendInterrupt3(data *byte, length uint8) {
+	usbSetInterrupt3(data, length)
 }

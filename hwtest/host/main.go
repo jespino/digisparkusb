@@ -24,12 +24,13 @@ func check(ok bool, format string, args ...any) {
 func main() {
 	tests := map[string]func() error{
 		"bootloader": enterBootloader,
+		"cdc":        testCDC,
 		"digiusb":    testDigiUSB,
 		"keyboard":   testKeyboard,
 		"mouse":      testMouse,
 	}
 	if len(os.Args) != 2 || tests[os.Args[1]] == nil {
-		fmt.Fprintln(os.Stderr, "usage: host bootloader|digiusb|keyboard|mouse")
+		fmt.Fprintln(os.Stderr, "usage: host bootloader|cdc|digiusb|keyboard|mouse")
 		os.Exit(2)
 	}
 	if err := tests[os.Args[1]](); err != nil {
