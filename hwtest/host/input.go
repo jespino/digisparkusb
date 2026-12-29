@@ -15,6 +15,7 @@ import (
 const (
 	evKey = 1
 	evRel = 2
+	evAbs = 3
 
 	keyLeftShift  = 42
 	keyRightShift = 54
@@ -26,8 +27,8 @@ type event struct {
 }
 
 // readEvents opens the input device with the given product ID and grabs it, so
-// that the events don't reach any other program. It returns all key and
-// movement events until the device disconnects.
+// that the events don't reach any other program. It returns all key,
+// movement and axis events until the device disconnects.
 func readEvents(product string) ([]event, error) {
 	var f *os.File
 	err := retry(15*time.Second, func() error {
@@ -66,7 +67,7 @@ func readEvents(product string) ([]event, error) {
 			code:  binary.NativeEndian.Uint16(e[2:]),
 			value: int32(binary.NativeEndian.Uint32(e[4:])),
 		}
-		if ev.typ == evKey && ev.value != 2 || ev.typ == evRel && ev.code < 9 {
+		if ev.typ == evKey && ev.value != 2 || ev.typ == evRel && ev.code < 9 || ev.typ == evAbs {
 			events = append(events, ev) // ignore autorepeat and high resolution scrolling
 		}
 	}
@@ -133,5 +134,40 @@ func testMouse() error {
 		{evKey, middle, 1}, {evKey, middle, 0},
 	}
 	check(fmt.Sprint(events) == fmt.Sprint(want), "events (type, code, value): %v", events)
+	return nil
+}
+
+func testJoystick() error {
+	events, err := readEvents("27dc")
+	if err != nil {
+		return err
+	}
+	// The initial report may arrive before or after opening the device.
+	for len(events) != 0 && events[0].typ == evAbs && events[0].value == 128 {
+		events = events[1:]
+	}
+	const x, y, rx, ry, rz, slider, button1 = 0, 1, 3, 4, 5, 6, 0x130
+	want := []event{
+		{evAbs, x, 0}, {evAbs, y, 255}, {evAbs, rx, 1}, {evAbs, ry, 2}, {evAbs, rz, 3}, {evAbs, slider, 4},
+	}
+	countEvents := func(events []event) map[event]int {
+		count := map[event]int{}
+		for _, e := range events {
+			count[e]++
+		}
+		return count
+	}
+	var buttons []event
+	for i := uint16(0); i < 16; i++ {
+		buttons = append(buttons, event{evKey, button1 + i, 1}, event{evKey, button1 + i, 0})
+	}
+	n := len(want)
+	if len(events) < n {
+		n = len(events)
+	}
+	check(fmt.Sprint(events[:n]) == fmt.Sprint(want), "axes (type, code, value): %v", events[:n])
+	// Pressing a button and releasing the previous one is a single change, for
+	// which the order of the events is not defined.
+	check(fmt.Sprint(countEvents(events[n:])) == fmt.Sprint(countEvents(buttons)), "buttons: %d events", len(events[n:]))
 	return nil
 }

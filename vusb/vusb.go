@@ -4,7 +4,7 @@
 // Digispark (ATtiny85), based on V-USB by Objective Development.
 //
 // Most programs should not use this package directly but one of the device
-// packages built on top of it: digiusb, keyboard or mouse.
+// packages built on top of it: digiusb, cdc, keyboard, mouse or joystick.
 //
 // # Implementing a device
 //

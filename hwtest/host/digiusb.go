@@ -16,6 +16,7 @@ const (
 	cmdStats      = 0xfe
 	cmdSleep      = 0xfd
 	cmdDelay      = 0xfc
+	cmdPWM        = 0xfb
 )
 
 // receive waits for a byte from the device.
@@ -81,8 +82,8 @@ func testDigiUSB() error {
 	const rounds = 8
 	start := time.Now()
 	wrong := 0
-	for i := 0; i < rounds*cmdDelay; i++ {
-		want := byte(i % cmdDelay)
+	for i := 0; i < rounds*cmdPWM; i++ {
+		want := byte(i % cmdPWM)
 		if err := dev.Send(want); err != nil {
 			return fmt.Errorf("send byte %d: %w", i, err)
 		}
@@ -94,7 +95,7 @@ func testDigiUSB() error {
 			wrong++
 		}
 	}
-	check(wrong == 0, "echo: %d bytes, %d wrong, %v", rounds*cmdDelay, wrong, time.Since(start).Round(time.Millisecond))
+	check(wrong == 0, "echo: %d bytes, %d wrong, %v", rounds*cmdPWM, wrong, time.Since(start).Round(time.Millisecond))
 
 	// Fill the buffers to check that they wrap around correctly.
 	const burst = 60
@@ -133,6 +134,26 @@ func testDigiUSB() error {
 		return err
 	}
 	check(d > 55*time.Millisecond && d < 75*time.Millisecond, "Delay(20) and time.Sleep(40ms) took %v", d.Round(time.Millisecond))
+
+	// Keep the device busy during the PWM measurement.
+	if err := dev.Send(cmdPWM); err != nil {
+		return err
+	}
+	errs = 0
+	for start := time.Now(); time.Since(start) < 1100*time.Millisecond; {
+		if n, err := dev.Control(0x80, 0x06, 0x0200, 0, descriptor[:]); err != nil || n != len(descriptor) {
+			errs++
+		}
+	}
+	var pwm [3]byte
+	for i := range pwm {
+		if pwm[i], err = receive(dev, time.Second); err != nil {
+			return err
+		}
+	}
+	periods := int(pwm[0])<<8 | int(pwm[1])
+	check(periods >= 245 && periods <= 258 && pwm[2] >= 23 && pwm[2] <= 27 && errs == 0,
+		"PWM on Timer0: %d Hz, %d%% duty cycle, %d USB errors", periods, pwm[2], errs)
 
 	if err := dev.Send(cmdStats); err != nil {
 		return err

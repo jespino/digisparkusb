@@ -1,7 +1,7 @@
 #!/bin/sh
 # Runs the hardware tests on a Digispark connected to this computer.
 #
-#   hwtest/run.sh [digiusb] [cdc] [keyboard] [mouse]
+#   hwtest/run.sh [digiusb] [cdc] [keyboard] [mouse] [joystick]
 #
 # Plug in the Digispark when asked to. That is needed only once: the test
 # programs return to the bootloader when they are done. The board is empty
@@ -13,7 +13,7 @@ set -eu
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-[ $# -gt 0 ] || set -- digiusb cdc keyboard mouse
+[ $# -gt 0 ] || set -- digiusb cdc keyboard mouse joystick
 
 go build -o "$tmp/host" ./hwtest/host &
 for test in "$@"; do

@@ -9,7 +9,8 @@ SUBSYSTEM=="usb", ATTR{idVendor}=="16d0", ATTR{idProduct}=="0753", MODE="0660", 
 # digiusb package
 SUBSYSTEM=="usb", ATTR{idVendor}=="16c0", ATTR{idProduct}=="05df", MODE="0660", GROUP="plugdev", TAG+="uaccess"
 
-# keyboard and mouse packages: direct access to the input events. This is only
+# keyboard, mouse and joystick packages: direct access to the input events. This is only
 # used by the hardware tests.
 SUBSYSTEM=="input", KERNEL=="event*", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="27db", ATTRS{product}=="DigiKey", MODE="0660", GROUP="plugdev", TAG+="uaccess"
 SUBSYSTEM=="input", KERNEL=="event*", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="27da", ATTRS{product}=="DigiMouse", MODE="0660", GROUP="plugdev", TAG+="uaccess"
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="27dc", ATTRS{product}=="DigiJoystick", MODE="0660", GROUP="plugdev", TAG+="uaccess"

@@ -12,6 +12,7 @@ This is a port of the Digistump libraries for Arduino:
 | `cdc`      | DigiCDC         | act as a serial port (Linux, see below)      |
 | `keyboard` | DigiKeyboard    | act as a USB keyboard                        |
 | `mouse`    | DigiMouse       | act as a USB mouse                           |
+| `joystick` | DigiJoystick    | act as a USB game controller                 |
 | `vusb`     | V-USB           | the driver, to implement other devices       |
 
 `digiusb` uses the same USB IDs and protocol as the original.
@@ -50,7 +51,7 @@ terminal for the host (Linux only):
 ## Things to know
 
 - **Only one device per program.** Importing more than one of `digiusb`, `cdc`,
-  `keyboard` and `mouse` results in linker errors.
+  `keyboard`, `mouse` and `joystick` results in linker errors.
 - **Keep handling USB requests.** Call `Refresh`/`Update` at least every 50ms,
   and wait using the `Delay` function of the package. `time.Sleep` works, with a
   resolution of 4ms, but doesn't handle USB requests.
@@ -58,7 +59,7 @@ terminal for the host (Linux only):
   in interrupt handlers. USB packets get lost otherwise.
 - **P3 and P4 are the USB pins** and can't be used for anything else.
 - **Timer0 is in use.** PWM on Timer0 needs `Period: vusb.Timer0Period` and must
-  be configured after `Begin`. Timer1 is free.
+  be configured after `Begin`, see the `pwm` example. Timer1 is free.
 - **RAM is scarce.** TinyGo stores string constants in RAM. The examples use 200
   to 370 of the 512 bytes, which includes 128 bytes of stack.
 - The CPU runs at 16.5MHz, not the 16MHz reported by `machine.CPUFrequency`. The
