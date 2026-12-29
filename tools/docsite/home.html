@@ -1,0 +1,47 @@
+<main>
+<div class="hero">
+<div class="wrap intro">
+<div>
+<h1>Make a USB keyboard out of a Digispark, in Go</h1>
+<p>Or a mouse, a game controller, a serial port. The chip on the board has no USB hardware, so this TinyGo library generates the signals in software.</p>
+<p class="actions"><a class="button" href="guide.html">Read the guide</a> <a href="examples.html">See the examples</a></p>
+</div>
+<img src="images/board.webp" alt="A Digispark: a small blue circuit board that plugs directly into a USB port" width="1000" height="667">
+</div>
+<figure class="wrap signal">
+<div class="scroll" tabindex="0" role="group" aria-label="USB signal, scrolls sideways on small screens">{{.Signal.SVG}}</div>
+<figcaption>The letter H on its way to the computer: {{.Signal.Bits}} bits in {{.Signal.Microseconds}} microseconds, one every 11 processor cycles.</figcaption>
+</figure>
+</div>
+
+<section class="wrap">
+<h2>Choose what it becomes</h2>
+<ul class="devices">
+<li><a href="guide.html#keyboard"><img src="images/keyboard.webp" alt="" width="200" height="200"><strong>Keyboard</strong></a> Type text and press any key or shortcut.</li>
+<li><a href="guide.html#mouse"><img src="images/mouse.webp" alt="" width="200" height="200"><strong>Mouse</strong></a> Move, click and scroll.</li>
+<li><a href="guide.html#joystick"><img src="images/joystick.webp" alt="" width="200" height="200"><strong>Game controller</strong></a> Six axes and 16 buttons.</li>
+<li><a href="guide.html#cdc"><img src="images/cdc.webp" alt="" width="200" height="200"><strong>Serial port</strong></a> Works with any terminal on Linux.</li>
+<li><a href="guide.html#digiusb"><img src="images/digiusb.webp" alt="" width="200" height="200"><strong>Raw data</strong></a> Exchange bytes with your own program.</li>
+</ul>
+</section>
+
+<section class="wrap split">
+<div>
+<h2>This is the whole program</h2>
+<p>It types a line of text every five seconds. Upload it, plug in the board and open a text editor:</p>
+<pre class="command"><code>tinygo flash -target=digispark .</code></pre>
+<p>If you know the Digistump libraries for Arduino, you will feel at home: the packages offer the same as DigiKeyboard, DigiMouse, DigiJoystick, DigiCDC and DigiUSB.</p>
+</div>
+{{range .Examples}}{{if eq .Name "keyboard"}}<pre><code>{{.Code}}</code></pre>{{end}}{{end}}
+</section>
+
+<section class="wrap">
+<h2>It fits, with room to spare</h2>
+<p class="measure">The board has 512 bytes of RAM and 6&nbsp;kB of flash. These numbers are from the examples and from tests on a real board.</p>
+<dl class="facts">
+<div><dt>Flash</dt><dd>3&nbsp;kB</dd><dd>for a complete keyboard, USB driver included</dd></div>
+<div><dt>RAM</dt><dd>232&nbsp;bytes</dd><dd>for the same keyboard, stack included</dd></div>
+<div><dt>Serial port</dt><dd>8&nbsp;kB/s</dd><dd>in both directions at the same time</dd></div>
+</dl>
+</section>
+</main>

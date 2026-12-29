@@ -1,7 +1,7 @@
 // Command docsite generates the website in docs, which GitHub Pages serves at
 // https://jespino.github.io/digisparkusb/.
 //
-// The guide is written by hand, in guide.html. The examples and the reference
+// The home page and the guide are written by hand, in home.html and guide.html. The examples and the reference
 // are extracted from the source code. Run it from the root of the repository
 // after changing any of those:
 //
@@ -10,7 +10,7 @@ package main
 
 import (
 	"bytes"
-	_ "embed"
+	"embed"
 	"fmt"
 	"go/ast"
 	"go/doc"
@@ -20,6 +20,7 @@ import (
 	"go/scanner"
 	"go/token"
 	"html/template"
+	"io/fs"
 	"log"
 	"os"
 	"path/filepath"
@@ -35,6 +36,9 @@ const (
 //go:embed layout.html
 var layout string
 
+//go:embed home.html
+var home string
+
 //go:embed guide.html
 var guide string
 
@@ -44,8 +48,8 @@ var examplesPage string
 //go:embed reference.html
 var referencePage string
 
-//go:embed style.css
-var style []byte
+//go:embed assets
+var assets embed.FS
 
 // The packages and examples, in the order in which they appear on the website.
 var (
@@ -86,7 +90,8 @@ func run() error {
 	data := struct {
 		Examples []example
 		Packages []pkg
-	}{}
+		Signal   signal
+	}{Signal: drawSignal()}
 	for _, name := range exampleNames {
 		e, err := loadExample(name)
 		if err != nil {
@@ -103,7 +108,8 @@ func run() error {
 	}
 
 	pages := []struct{ file, title, content string }{
-		{"index.html", "Guide", guide},
+		{"index.html", "Home", home},
+		{"guide.html", "Guide", guide},
 		{"examples.html", "Examples", examplesPage},
 		{"reference.html", "Reference", referencePage},
 	}
@@ -132,7 +138,24 @@ func run() error {
 	if err := os.WriteFile("docs/.nojekyll", nil, 0o666); err != nil {
 		return err
 	}
-	return os.WriteFile("docs/style.css", style, 0o666)
+	return copyAssets()
+}
+
+func copyAssets() error {
+	return fs.WalkDir(assets, "assets", func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		target := filepath.Join("docs", strings.TrimPrefix(path, "assets"))
+		if entry.IsDir() {
+			return os.MkdirAll(target, 0o777)
+		}
+		data, err := assets.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(target, data, 0o666)
+	})
 }
 
 // loadExample splits an example in the package comment and the code.

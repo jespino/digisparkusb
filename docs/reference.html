@@ -4,19 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reference · digisparkusb</title>
-<meta name="description" content="USB for the Digispark (ATtiny85) in TinyGo: serial port, keyboard, mouse, joystick and raw data.">
+<meta name="description" content="Make a USB keyboard, mouse, game controller or serial port out of a Digispark (ATtiny85), in TinyGo.">
+<meta property="og:title" content="digisparkusb">
+<meta property="og:description" content="Make a USB keyboard, mouse, game controller or serial port out of a Digispark, in TinyGo.">
+<meta property="og:image" content="https://jespino.github.io/digisparkusb/images/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header>
-<a class="name" href="index.html">digisparkusb</a>
+<header class="top">
+<div class="wrap">
+<a class="name" href="index.html"><img src="images/icon.svg" alt="" width="26" height="26">digisparkusb</a>
 <nav>
-<a href="index.html">Guide</a>
+<a href="guide.html">Guide</a>
 <a href="examples.html">Examples</a>
 <a href="reference.html" aria-current="page">Reference</a>
 <a href="https://github.com/jespino/digisparkusb">GitHub</a>
 </nav>
+</div>
 </header>
 <div class="page">
 <aside>
@@ -919,7 +928,9 @@ interrupt.
 </div>
 
 <footer>
-<p>Based on <a href="https://www.obdev.at/vusb/">V-USB</a> by Objective Development and the Digistump libraries for Arduino. GNU GPL version 2 or 3.</p>
+<div class="wrap">
+<p>Based on <a href="https://www.obdev.at/vusb/">V-USB</a> by Objective Development and the Digistump libraries for Arduino. Free software under the GNU GPL, version 2 or 3.</p>
+</div>
 </footer>
 </body>
 </html>

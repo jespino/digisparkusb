@@ -6,7 +6,7 @@ USB for the [Digispark](http://digistump.com/products/1) (ATtiny85) in
 [TinyGo](https://tinygo.org). The ATtiny85 has no USB hardware: the USB signals
 are generated in software by [V-USB](https://www.obdev.at/vusb/).
 
-**[Guide](https://jespino.github.io/digisparkusb/)** ·
+**[Guide](https://jespino.github.io/digisparkusb/guide.html)** ·
 **[Examples](https://jespino.github.io/digisparkusb/examples.html)** ·
 **[Reference](https://jespino.github.io/digisparkusb/reference.html)**
 
