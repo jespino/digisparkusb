@@ -1,25 +1,28 @@
 # digisparkusb
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/jespino/digisparkusb.svg)](https://pkg.go.dev/github.com/jespino/digisparkusb)
-
 USB for the [Digispark](http://digistump.com/products/1) (ATtiny85) in
 [TinyGo](https://tinygo.org). The ATtiny85 has no USB hardware: the USB signals
 are generated in software by [V-USB](https://www.obdev.at/vusb/).
 
-**[Guide](https://jespino.github.io/digisparkusb/guide.html)** ·
-**[Examples](https://jespino.github.io/digisparkusb/examples.html)** ·
-**[Reference](https://jespino.github.io/digisparkusb/reference.html)**
+## Documentation
+
+- **[User guide](https://jespino.github.io/digisparkusb/guide.html)**: how to install and use the library, and what
+  to keep in mind.
+- **[Examples](https://jespino.github.io/digisparkusb/examples.html)**: complete programs, ready to upload.
+- **[Reference](https://jespino.github.io/digisparkusb/reference.html)**: all packages, functions and types.
+
+## Packages
 
 This is a port of the Digistump libraries for Arduino:
 
 | Package | Arduino library | Purpose |
 |---|---|---|
-| [`digiusb`](https://pkg.go.dev/github.com/jespino/digisparkusb/digiusb) | DigiUSB | exchange bytes with a program on the host |
-| [`cdc`](https://pkg.go.dev/github.com/jespino/digisparkusb/cdc) | DigiCDC | act as a serial port (Linux, see below) |
-| [`keyboard`](https://pkg.go.dev/github.com/jespino/digisparkusb/keyboard) | DigiKeyboard | act as a USB keyboard |
-| [`mouse`](https://pkg.go.dev/github.com/jespino/digisparkusb/mouse) | DigiMouse | act as a USB mouse |
-| [`joystick`](https://pkg.go.dev/github.com/jespino/digisparkusb/joystick) | DigiJoystick | act as a USB game controller |
-| [`vusb`](https://pkg.go.dev/github.com/jespino/digisparkusb/vusb) | V-USB | the driver, to implement other devices |
+| [`digiusb`](https://jespino.github.io/digisparkusb/reference.html#digiusb) | DigiUSB | exchange bytes with a program on the host |
+| [`cdc`](https://jespino.github.io/digisparkusb/reference.html#cdc) | DigiCDC | act as a serial port (Linux, see below) |
+| [`keyboard`](https://jespino.github.io/digisparkusb/reference.html#keyboard) | DigiKeyboard | act as a USB keyboard |
+| [`mouse`](https://jespino.github.io/digisparkusb/reference.html#mouse) | DigiMouse | act as a USB mouse |
+| [`joystick`](https://jespino.github.io/digisparkusb/reference.html#joystick) | DigiJoystick | act as a USB game controller |
+| [`vusb`](https://jespino.github.io/digisparkusb/reference.html#vusb) | V-USB | the driver, to implement other devices |
 
 `digiusb` uses the same USB IDs and protocol as the original.
 
@@ -49,7 +52,8 @@ On Linux, install the udev rules first to get access to the board:
     sudo cp udev/70-digispark.rules /etc/udev/rules.d/
     sudo udevadm control --reload-rules
 
-See [examples](examples) for more. The `echo` example goes together with a
+The [user guide](https://jespino.github.io/digisparkusb/guide.html) explains this in more detail, and there are more
+[examples](https://jespino.github.io/digisparkusb/examples.html). The `echo` example goes together with a
 terminal for the host (Linux only):
 
     go run ./cmd/digiusb-term
